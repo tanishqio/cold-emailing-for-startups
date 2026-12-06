@@ -11,10 +11,12 @@
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
     "db:seed": "prisma db seed --",
-    "db:dev-founder": "tsx engine/devSeedFounder.ts"
+    "db:dev-founder": "tsx engine/devSeedFounder.ts",
+    "engine:3a": "tsx --env-file=.env engine/run3a.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
+    "cheerio": "^1.2.0",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

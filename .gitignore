@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# engine output: fetch log and raw emails found on sites (never commit)
+/engine/output/
