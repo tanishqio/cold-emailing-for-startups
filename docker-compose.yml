@@ -1,0 +1,17 @@
+# Local Postgres for development. The hosted version uses Neon instead.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: proofr
+      POSTGRES_PASSWORD: proofr
+      POSTGRES_DB: proofr
+    ports:
+      # Host port 5433 so it does not clash with a Postgres already installed on 5432.
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

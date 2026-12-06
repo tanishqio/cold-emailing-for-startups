@@ -1,0 +1,271 @@
+// Draft Prisma schema for the Proofr cold-email tool (PostgreSQL only)
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------- A. User side ----------
+
+model User {
+  id         String       @id @default(cuid())
+  name       String?
+  email      String?      @unique
+  createdAt  DateTime     @default(now())
+  cvUploads  CvUpload[]
+  profile    UserProfile?
+  matches    Match[]
+  drafts     EmailDraft[]
+  outreach   Outreach[]
+}
+
+// Raw processing record: what the pipeline produced for one PDF
+model CvUpload {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName    String
+  rawText     String
+  links       Json     // URLs from link annotations + text
+  regexFacts  Json     // emails, phones, classified URLs
+  llmFacts    Json?    // raw LLM JSON output
+  llmStatus   String   // ok | failed | skipped
+  llmModel    String?
+  durationMs  Int?
+  createdAt   DateTime @default(now())
+}
+
+// Confirmed facts used for matching (one per user)
+model UserProfile {
+  id           String           @id @default(cuid())
+  userId       String           @unique
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName     String?
+  headline     String?
+  location     String?
+  hometown     String?
+  school       String?
+  skills       String[]
+  interests    String[]
+  sectors      String[]         // from intake question
+  targetRole   String?
+  stagePref    String?          // seed | series_a_b | growth | any
+  locationPref String?
+  whyOutreach  String?
+  linkedinUrl  String?
+  githubUrl    String?
+  portfolioUrl String?
+  confirmedAt  DateTime         @default(now())
+  education    UserEducation[]
+  experience   UserExperience[]
+}
+
+model UserEducation {
+  id             String      @id @default(cuid())
+  profileId      String
+  profile        UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  institution    String
+  institutionKey String      // normalised, e.g. "iit delhi"
+  degree         String?
+  field          String?
+  startYear      Int?
+  endYear        Int?
+  @@index([institutionKey])
+}
+
+model UserExperience {
+  id         String      @id @default(cuid())
+  profileId  String
+  profile    UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  company    String
+  companyKey String      // normalised, e.g. "razorpay"
+  title      String?
+  startDate  String?
+  endDate    String?
+  summary    String?
+  @@index([companyKey])
+}
+
+// ---------- B. Startups and founders (own database) ----------
+
+model Startup {
+  id                 String        @id @default(cuid())
+  name               String
+  domain             String        @unique
+  website            String?
+  sector             String?
+  stage              String?
+  city               String?
+  foundedYear        Int?
+  investors          String[]
+  description        String?
+  whyIWantToWorkHere String?
+  hiring             Boolean       @default(false)
+  sourceUrls         String[]
+  createdAt          DateTime      @default(now())
+  founders           Founder[]
+  domainChecks       DomainCheck[]
+}
+
+model Founder {
+  id           String              @id @default(cuid())
+  startupId    String
+  startup      Startup             @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  name         String
+  firstName    String
+  lastName     String?
+  role         String              // CEO, CTO, Co-founder
+  bio          String?
+  location     String?
+  hometown     String?
+  interests    String[]
+  linkedinUrl  String?             // link only, never scraped
+  xUrl         String?
+  personalSite String?
+  sourceUrls   String[]
+  education    FounderEducation[]
+  experience   FounderExperience[]
+  emails       EmailCandidate[]
+  matches      Match[]
+  drafts       EmailDraft[]
+  outreach     Outreach[]
+}
+
+model FounderEducation {
+  id             String  @id @default(cuid())
+  founderId      String
+  founder        Founder @relation(fields: [founderId], references: [id], onDelete: Cascade)
+  institution    String
+  institutionKey String
+  degree         String?
+  field          String?
+  startYear      Int?
+  endYear        Int?
+  @@index([institutionKey])
+}
+
+model FounderExperience {
+  id         String  @id @default(cuid())
+  founderId  String
+  founder    Founder @relation(fields: [founderId], references: [id], onDelete: Cascade)
+  company    String
+  companyKey String
+  title      String?
+  startDate  String?
+  endDate    String?
+  @@index([companyKey])
+}
+
+// ---------- C. Email engine ----------
+
+model DomainCheck {
+  id              String   @id @default(cuid())
+  startupId       String
+  startup         Startup  @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  domain          String
+  mxHosts         String[]
+  provider        String?  // google | microsoft | zoho | other
+  isCatchAll      Boolean? // null = could not test
+  port25Ok        Boolean
+  pattern         String?  // first.last | first | flast ...
+  patternExamples Int      @default(0)
+  checkedAt       DateTime @default(now())
+}
+
+model EmailCandidate {
+  id         String          @id @default(cuid())
+  founderId  String
+  founder    Founder         @relation(fields: [founderId], references: [id], onDelete: Cascade)
+  address    String
+  pattern    String?
+  status     String          // published | smtp_valid | smtp_invalid | catch_all | unknown
+  confidence String          // high | medium | low
+  isPrimary  Boolean         @default(false)
+  createdAt  DateTime        @default(now())
+  evidence   EmailEvidence[]
+  @@unique([founderId, address])
+}
+
+model EmailEvidence {
+  id          String         @id @default(cuid())
+  candidateId String
+  candidate   EmailCandidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  type        String         // published_page | search_hit | smtp_250 | smtp_550 | gravatar | pattern_match
+  url         String?
+  snippet     String?
+  rawResult   Json?
+  checkedAt   DateTime       @default(now())
+}
+
+model EngineRun {
+  id            String    @id @default(cuid())
+  startedAt     DateTime  @default(now())
+  finishedAt    DateTime?
+  companies     Int       @default(0)
+  foundersFound Int       @default(0)
+  verified      Int       @default(0)
+  catchAll      Int       @default(0)
+  notFound      Int       @default(0)
+  searchesUsed  Int       @default(0)
+  estCostUsd    Float     @default(0)
+  notes         String?
+}
+
+// ---------- D. Matching, drafts, outreach ----------
+
+model Match {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  founderId String
+  founder   Founder  @relation(fields: [founderId], references: [id], onDelete: Cascade)
+  score     Int
+  breakdown Json     // {"sameCollege":30,"sameCompany":20,...}
+  reason    String
+  rank      Int
+  createdAt DateTime @default(now())
+  @@unique([userId, founderId])
+}
+
+model EmailDraft {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  founderId String
+  founder   Founder  @relation(fields: [founderId], references: [id], onDelete: Cascade)
+  kind      String   // initial | followup_1 | followup_2 | followup_3
+  subject   String
+  body      String
+  factsUsed Json     // shared facts the email relies on
+  model     String?
+  status    String   // generated | edited | test_sent
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Outreach {
+  id             String          @id @default(cuid())
+  userId         String
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  founderId      String
+  founder        Founder         @relation(fields: [founderId], references: [id], onDelete: Cascade)
+  status         String          // not_contacted | test_sent | sent | replied | follow_up_due | meeting | closed
+  lastActionAt   DateTime?
+  nextFollowUpAt DateTime?
+  notes          String?
+  events         OutreachEvent[]
+  @@unique([userId, founderId])
+}
+
+model OutreachEvent {
+  id         String   @id @default(cuid())
+  outreachId String
+  outreach   Outreach @relation(fields: [outreachId], references: [id], onDelete: Cascade)
+  type       String   // drafted | test_sent | sent | replied | follow_up | note
+  note       String?
+  at         DateTime @default(now())
+}
