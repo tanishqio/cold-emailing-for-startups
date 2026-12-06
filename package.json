@@ -9,7 +9,9 @@
     "lint": "eslint",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "db:seed": "prisma db seed --",
+    "db:dev-founder": "tsx engine/devSeedFounder.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
@@ -28,6 +30,10 @@
     "eslint-config-next": "16.5.0",
     "prisma": "^6.19.3",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   }
 }
