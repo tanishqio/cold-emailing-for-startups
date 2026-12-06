@@ -94,8 +94,8 @@ model UserExperience {
 
 model Startup {
   id                 String        @id @default(cuid())
-  name               String
-  domain             String        @unique
+  name               String        @unique
+  domain             String?       @unique // filled by the engine when only the name is known
   website            String?
   sector             String?
   stage              String?
