@@ -1,0 +1,79 @@
+import Link from "next/link";
+import { EmptyState } from "@/components/EmptyState";
+import { ExternalLink } from "@/components/ExternalLink";
+import { Section } from "@/components/Section";
+import { StatusBadge } from "@/components/StatusBadge";
+import type { StartupDetail } from "@/lib/startups/getStartup";
+
+export function StartupDetailView({ startup }: { startup: StartupDetail }) {
+  return (
+    <div className="space-y-4 text-sm">
+      <div className="flex items-center gap-3">
+        <h1 className="text-2xl font-semibold">{startup.name}</h1>
+        <StatusBadge status={startup.status} />
+      </div>
+
+      <Section title="About">
+        <Field label="Website">{startup.website ? <ExternalLink href={startup.website} /> : null}</Field>
+        <Field label="Domain">{startup.domain}</Field>
+        <Field label="Sector">{startup.sector}</Field>
+        <Field label="Stage">{startup.stage}</Field>
+        <Field label="City">{startup.city}</Field>
+        <Field label="Founded">{startup.foundedYear}</Field>
+        <Field label="Investors">{startup.investors.length ? startup.investors.join(", ") : null}</Field>
+        <Field label="Description">{startup.description}</Field>
+      </Section>
+
+      <Section title="Why I want to work here">
+        {startup.whyIWantToWorkHere ? (
+          <p>{startup.whyIWantToWorkHere}</p>
+        ) : (
+          <EmptyState>Not written yet.</EmptyState>
+        )}
+      </Section>
+
+      <Section title="Founders">
+        {startup.founders.length === 0 ? (
+          <EmptyState>Founders not found yet. Run the engine (Part 3).</EmptyState>
+        ) : (
+          <ul className="space-y-2">
+            {startup.founders.map((f) => (
+              <li key={f.id} className="flex items-center justify-between rounded bg-gray-50 px-3 py-2">
+                <span>
+                  <span className="font-medium">{f.name}</span>
+                  <span className="text-gray-600">, {f.role}</span>
+                </span>
+                <Link href={`/founders/${f.id}`} className="text-blue-700 underline">
+                  View profile
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <Section title="Sources">
+        {startup.sourceUrls.length === 0 ? (
+          <EmptyState>No source links yet.</EmptyState>
+        ) : (
+          <ul className="list-inside list-disc">
+            {startup.sourceUrls.map((url) => (
+              <li key={url}>
+                <ExternalLink href={url} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <span className="text-gray-500">{label}: </span>
+      {children ?? <span className="text-gray-400">Not found yet</span>}
+    </div>
+  );
+}
