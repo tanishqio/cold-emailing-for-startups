@@ -81,8 +81,8 @@ export async function addStartup(input: unknown): Promise<AddStartupResult> {
       data: { name, website: site?.website, domain: site?.domain, sourceUrls: [FORM_SOURCE] },
       select: { id: true, name: true },
     });
-    // TODO(3A): a startup that already has a website from this form skips domain
-    // finding in the engine and goes straight to DNS checks and page fetching.
+    // The API route then runs the engine for it in the background (enrichStartup);
+    // with a website already known, the engine skips domain finding.
     return { ok: true, startup };
   } catch (error) {
     // Two people adding the same company at the same moment: the unique index catches it.

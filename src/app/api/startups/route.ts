@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { enrichStartup } from "@/lib/engine/enrichStartup";
 import { addStartup } from "@/lib/startups/addStartup";
 import { listStartups } from "@/lib/startups/listStartups";
 import { isStartupStatus } from "@/lib/startups/status";
@@ -32,7 +34,12 @@ export async function POST(request: Request) {
 
   try {
     const result = await addStartup(body);
-    if (result.ok) return Response.json({ startup: result.startup }, { status: 201 });
+    if (result.ok) {
+      // Enrich the new company after the response is sent, so the form answers at once.
+      const id = result.startup.id;
+      after(() => enrichStartup(id).catch((error) => console.error(`Enriching ${id} failed:`, error)));
+      return Response.json({ startup: result.startup }, { status: 201 });
+    }
     // 409 when the company already exists, 400 when the input is invalid.
     return Response.json(result, { status: result.existing ? 409 : 400 });
   } catch (error) {
