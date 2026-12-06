@@ -1,6 +1,6 @@
 # Proofr outreach
 
-A cold-emailing tool for students and job seekers who want to reach founders of Indian startups. It reads your CV, matches you to founders from its own database, and helps you write short, honest emails. Only Part 1 is built so far: project setup plus CV upload and extraction.
+A cold-emailing tool for students and job seekers who want to reach founders of Indian startups. It reads your CV, matches you to founders from its own database, and helps you write short, honest emails. Built so far: Part 1 (project setup, CV upload and extraction) and Part 2 (startup database seed, add-company form, startup list and founder profile view).
 
 ## Stack
 
@@ -30,6 +30,7 @@ cp .env.example .env
 # 4. Install, create the tables, run
 npm install          # also runs prisma generate
 npm run db:migrate
+npm run db:seed      # loads the 220 seed startups
 npm run dev          # http://localhost:3000
 ```
 
@@ -49,6 +50,32 @@ npm run dev          # http://localhost:3000
 8. **Save** a `CvUpload` row (raw text, links, both fact sets, status, model, duration). The PDF file itself is not stored.
 
 The user then edits the facts and answers seven short questions on the confirm screen. `POST /api/profile` validates the result and saves it in one transaction: it upserts `UserProfile` and replaces the `UserEducation` and `UserExperience` rows. `institutionKey` and `companyKey` come from `src/lib/normalize.ts`, which turns "Indian Institute of Technology, Delhi" into `iit delhi`, for example.
+
+## Data sourcing
+
+**Seed.** The starting pool is the companies I applied to for internships over the last 5 months: 273 entries. I removed MNCs, unicorns and non-companies by hand and kept 220 startups. They live in `prisma/seed-data/startups.ts` and are loaded once:
+
+```bash
+npm run db:seed                        # 220 read, X inserted, Y already present
+npm run db:seed -- --reset-startups    # deletes every startup first (asks to confirm)
+```
+
+The seed only creates missing rows, matching names without case. It never changes an existing row, so re-running it is safe and never wipes what the engine or I filled in later. Seeded rows have `seed: own applications list` as their source.
+
+**Growing the database.** Anyone can add a company at `/startups/new` with a name and, ideally, its website. The name must be 1 to 100 characters, and the website must be a valid http(s) URL (`krystelis.com` is accepted and gets `https://` added). The domain is stored as the hostname without `www.`, so `https://www.krystelis.com/about` becomes `krystelis.com`. A company with the same name (ignoring case) or the same domain is rejected with a link to the existing one. These rows have `added via form` as their source.
+
+**What the engine fills later (Part 3).** The official website and domain (skipped when the form already gave one), description, sector, stage, city, founders with their education and experience, and their emails, each with the source URLs it came from. Short or ambiguous names (for example "M" or "Kedge") and companies outside India stay as they are; the engine flags them when it cannot find a clear official website.
+
+**Status** is computed from the data, not stored:
+
+| Status | Meaning |
+|---|---|
+| `imported` | name only, no domain yet |
+| `domain_found` | has a domain, but no founders or description yet |
+| `enriched` | has a description or founders |
+| `emails_found` | at least one founder has a primary email candidate |
+
+Set `DEMO_MASK_EMAILS=true` to show founder emails as `p***@domain.com` in API responses. For checking the founder profile page before Part 3, `npm run db:dev-founder` adds one fake test founder to the first startup, and `npm run db:dev-founder -- --remove` deletes it.
 
 ## Limitations so far
 
