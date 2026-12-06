@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { PRIMARY_EMAIL_QUERY, primaryEmailOf } from "@/lib/startups/maskEmail";
-import { startupStatus } from "@/lib/startups/status";
+import { engineFlags, startupStatus } from "@/lib/startups/status";
 
 export async function getStartup(id: string) {
   const startup = await db.startup.findUnique({
@@ -10,6 +10,8 @@ export async function getStartup(id: string) {
         orderBy: { name: "asc" },
         include: { education: true, experience: true, emails: PRIMARY_EMAIL_QUERY },
       },
+      // Only the latest DNS check is shown.
+      domainChecks: { orderBy: { checkedAt: "desc" }, take: 1 },
     },
   });
   if (!startup) return null;
@@ -18,6 +20,7 @@ export async function getStartup(id: string) {
     ...founder,
     primaryEmail: primaryEmailOf(emails),
   }));
+  const check = startup.domainChecks[0];
 
   return {
     id: startup.id,
@@ -27,12 +30,18 @@ export async function getStartup(id: string) {
     sector: startup.sector,
     stage: startup.stage,
     city: startup.city,
+    country: startup.country,
     foundedYear: startup.foundedYear,
     investors: startup.investors,
     description: startup.description,
     whyIWantToWorkHere: startup.whyIWantToWorkHere,
     hiring: startup.hiring,
     sourceUrls: startup.sourceUrls,
+    flags: engineFlags(startup.engineNote),
+    enrichedAt: startup.enrichedAt?.toISOString() ?? null,
+    domainCheck: check
+      ? { provider: check.provider, mxHosts: check.mxHosts, checkedAt: check.checkedAt.toISOString() }
+      : null,
     status: startupStatus({
       domain: startup.domain,
       description: startup.description,

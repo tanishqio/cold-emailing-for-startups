@@ -19,3 +19,8 @@ export function startupStatus(s: StatusInput): StartupStatus {
 export function isStartupStatus(value: string): value is StartupStatus {
   return (STARTUP_STATUSES as readonly string[]).includes(value);
 }
+
+// engineNote holds the engine's flags as "no_website,js_only_site".
+export function engineFlags(engineNote: string | null): string[] {
+  return engineNote ? engineNote.split(",").filter(Boolean) : [];
+}

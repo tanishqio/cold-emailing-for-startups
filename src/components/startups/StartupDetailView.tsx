@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/EmptyState";
 import { ExternalLink } from "@/components/ExternalLink";
+import { FlagBadges } from "@/components/FlagBadges";
 import { Section } from "@/components/Section";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { StartupDetail } from "@/lib/startups/getStartup";
@@ -11,6 +12,7 @@ export function StartupDetailView({ startup }: { startup: StartupDetail }) {
       <div className="flex items-center gap-3">
         <h1 className="text-2xl font-semibold">{startup.name}</h1>
         <StatusBadge status={startup.status} />
+        <FlagBadges flags={startup.flags} />
       </div>
 
       <Section title="About">
@@ -19,9 +21,17 @@ export function StartupDetailView({ startup }: { startup: StartupDetail }) {
         <Field label="Sector">{startup.sector}</Field>
         <Field label="Stage">{startup.stage}</Field>
         <Field label="City">{startup.city}</Field>
+        <Field label="Country">{startup.country}</Field>
         <Field label="Founded">{startup.foundedYear}</Field>
         <Field label="Investors">{startup.investors.length ? startup.investors.join(", ") : null}</Field>
         <Field label="Description">{startup.description}</Field>
+      </Section>
+
+      <Section title="Engine">
+        <Field label="Last enriched">{startup.enrichedAt ? new Date(startup.enrichedAt).toLocaleString() : null}</Field>
+        <Field label="Mail provider (MX)">{startup.domainCheck?.provider}</Field>
+        <Field label="MX hosts">{startup.domainCheck?.mxHosts.length ? startup.domainCheck.mxHosts.join(", ") : null}</Field>
+        <Field label="Flags">{startup.flags.length ? <FlagBadges flags={startup.flags} /> : null}</Field>
       </Section>
 
       <Section title="Why I want to work here">
@@ -52,7 +62,7 @@ export function StartupDetailView({ startup }: { startup: StartupDetail }) {
         )}
       </Section>
 
-      <Section title="Sources">
+      <Section title="Sources and evidence">
         {startup.sourceUrls.length === 0 ? (
           <EmptyState>No source links yet.</EmptyState>
         ) : (

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/EmptyState";
+import { FlagBadges } from "@/components/FlagBadges";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { StartupListItem } from "@/lib/startups/listStartups";
 
@@ -18,6 +19,7 @@ export function StartupTable({ startups }: { startups: StartupListItem[] }) {
             <th className="py-2 pr-3 font-medium">Domain</th>
             <th className="py-2 pr-3 font-medium">Sector</th>
             <th className="py-2 pr-3 font-medium">City</th>
+            <th className="py-2 pr-3 font-medium">Country</th>
             <th className="py-2 pr-3 font-medium">Founders</th>
             <th className="py-2 font-medium">Status</th>
           </tr>
@@ -29,10 +31,14 @@ export function StartupTable({ startups }: { startups: StartupListItem[] }) {
                 <Link href={`/startups/${s.id}`} className="font-medium text-blue-700 underline">
                   {s.name}
                 </Link>
+                <div className="mt-1">
+                  <FlagBadges flags={s.flags} />
+                </div>
               </td>
               <td className="py-2 pr-3">{s.domain ?? <span className="text-gray-400">not found yet</span>}</td>
               <td className="py-2 pr-3">{s.sector ?? <span className="text-gray-400">-</span>}</td>
               <td className="py-2 pr-3">{s.city ?? <span className="text-gray-400">-</span>}</td>
+              <td className="py-2 pr-3">{s.country ?? <span className="text-gray-400">-</span>}</td>
               <td className="py-2 pr-3">{s.founderCount}</td>
               <td className="py-2">
                 <StatusBadge status={s.status} />
