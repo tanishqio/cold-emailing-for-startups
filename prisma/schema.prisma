@@ -106,6 +106,9 @@ model Startup {
   whyIWantToWorkHere String?
   hiring             Boolean       @default(false)
   sourceUrls         String[]
+  country            String?       // e.g. "India", from the engine
+  engineNote         String?       // flags like "no_website", "ambiguous_name", "not_india", "js_only_site"
+  enrichedAt         DateTime?     // when the engine last enriched it
   createdAt          DateTime      @default(now())
   founders           Founder[]
   domainChecks       DomainCheck[]
