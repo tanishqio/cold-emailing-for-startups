@@ -134,7 +134,7 @@ function robotsPatternMatches(pattern: string, path: string): boolean {
 
 // ---------- logging ----------
 
-async function logFetch(line: string) {
+export async function logFetch(line: string) {
   await mkdir(OUTPUT_DIR, { recursive: true });
   await appendFile(`${OUTPUT_DIR}/fetch-log.txt`, `${new Date().toISOString()} ${line}\n`);
 }
