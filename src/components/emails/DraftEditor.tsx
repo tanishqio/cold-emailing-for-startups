@@ -4,11 +4,13 @@ import { Copy, Download, ExternalLink as ExternalIcon, Loader2, RefreshCw, Save,
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { PaperPlaneFly } from "@/components/aceternity/PaperPlane";
+import { DemoNote } from "@/components/DemoNote";
 import { FactChip, FounderSourceBadge } from "@/components/badges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TextShimmer } from "@/components/ui/text-shimmer";
 import { Textarea } from "@/components/ui/textarea";
+import { DEMO_MODE } from "@/lib/demoMode";
 import type { DraftView } from "@/lib/emails/drafts";
 import { partialJsonString } from "@/lib/emails/partialJson";
 import { testSubject } from "@/lib/emails/testSubject";
@@ -233,9 +235,10 @@ export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, te
               ? "No email yet. It is written from the facts you share with this founder."
               : "A shorter, polite follow-up that adds one new detail."}
           </p>
-          <Button onClick={() => generate(kind)}>
+          <Button onClick={() => generate(kind)} disabled={DEMO_MODE}>
             <Sparkles /> Write {kind === "initial" ? "email" : DRAFT_KIND_LABELS[kind].split(" (")[0].toLowerCase()}
           </Button>
+          <DemoNote />
         </div>
       ) : (
         <div className="space-y-4 rounded-xl border border-border bg-card p-6">
@@ -282,7 +285,7 @@ export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, te
           )}
 
           <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
-            <Button variant="outline" onClick={() => generate(kind)} disabled={streaming || busy !== null}>
+            <Button variant="outline" onClick={() => generate(kind)} disabled={DEMO_MODE || streaming || busy !== null}>
               {streaming ? <Loader2 className="animate-spin" /> : <RefreshCw />} Regenerate
             </Button>
             <Button variant="outline" onClick={() => save()} disabled={!dirty || streaming || busy !== null}>
@@ -294,15 +297,15 @@ export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, te
             <div className="relative ml-auto flex flex-wrap gap-2">
               <PaperPlaneFly flightKey={flight} />
               {testSend.smtpConfigured ? (
-                <Button onClick={() => recordTestSend("smtp")} disabled={!draft || streaming || busy !== null}>
+                <Button onClick={() => recordTestSend("smtp")} disabled={DEMO_MODE || !draft || streaming || busy !== null}>
                   {busy === "send" ? <Loader2 className="animate-spin" /> : <Send />} Send test to myself
                 </Button>
               ) : (
                 <>
-                  <Button variant="outline" onClick={() => recordTestSend("mailto")} disabled={!draft || streaming || busy !== null}>
+                  <Button variant="outline" onClick={() => recordTestSend("mailto")} disabled={DEMO_MODE || !draft || streaming || busy !== null}>
                     <ExternalIcon /> Open in mail app
                   </Button>
-                  <Button onClick={() => recordTestSend("eml")} disabled={!draft || streaming || busy !== null}>
+                  <Button onClick={() => recordTestSend("eml")} disabled={DEMO_MODE || !draft || streaming || busy !== null}>
                     {busy === "send" ? <Loader2 className="animate-spin" /> : <Download />} Download .eml
                   </Button>
                 </>

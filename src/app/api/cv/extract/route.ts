@@ -5,6 +5,7 @@ import { CvError, MIN_TEXT_CHARS, readPdfFile } from "@/lib/cv/validatePdf";
 import { getDemoUser } from "@/lib/demoUser";
 import { CHAT_MODEL } from "@/lib/ollama";
 import { saveExtractedProfile } from "@/lib/profile/saveExtracted";
+import { demoBlocked } from "@/lib/demoMode";
 
 // POST /api/cv/extract - multipart form with one "file" field (the CV PDF).
 // Streams one JSON object per line as each step really finishes:
@@ -14,6 +15,8 @@ import { saveExtractedProfile } from "@/lib/profile/saveExtracted";
 //   {"step":"bullets",...} {"step":"skills",...} {"step":"achievements",...}
 //   {"step":"saving"} then {"step":"done","profileId":"..."} or {"step":"error","failedStep":"...","message":"..."}
 export async function POST(request: Request) {
+  const blocked = demoBlocked();
+  if (blocked) return blocked;
   let file: FormDataEntryValue | null;
   try {
     file = (await request.formData()).get("file");

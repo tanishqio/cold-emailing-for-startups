@@ -9,6 +9,8 @@ import { BlurFade } from "@/components/ui/blur-fade";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { setPendingCv } from "@/lib/cv/pendingUpload";
+import { DemoNote } from "@/components/DemoNote";
+import { DEMO_MODE } from "@/lib/demoMode";
 
 export function UploadCard() {
   const router = useRouter();
@@ -16,11 +18,11 @@ export function UploadCard() {
 
   // Load the local model while the user picks a file (fire and forget).
   useEffect(() => {
-    fetch("/api/cv/warmup", { method: "POST" }).catch(() => undefined);
+    if (!DEMO_MODE) fetch("/api/cv/warmup", { method: "POST" }).catch(() => undefined);
   }, []);
 
   function start() {
-    if (!file) return;
+    if (!file || DEMO_MODE) return;
     setPendingCv(file);
     router.push("/upload/processing");
   }
@@ -42,7 +44,7 @@ export function UploadCard() {
       <BlurFade delay={0.14} className="flex flex-col items-center gap-4">
         <ShimmerButton
           onClick={start}
-          disabled={!file}
+          disabled={!file || DEMO_MODE}
           background="linear-gradient(135deg, #2563eb 0%, #7c3aed 100%)"
           shimmerColor="#c4b5fd"
           borderRadius="12px"
@@ -50,6 +52,7 @@ export function UploadCard() {
         >
           Upload and extract <ArrowRight className="size-4" />
         </ShimmerButton>
+        <DemoNote className="text-center" />
         <Link href="/profile?verify=1" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
           Fill manually instead
         </Link>

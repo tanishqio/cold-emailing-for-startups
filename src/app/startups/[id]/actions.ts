@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { DEMO_MODE, DEMO_NOTE } from "@/lib/demoMode";
 import { enrichStartup, type EnrichResult } from "@/lib/engine/enrichStartup";
 import { findEmails, type FindEmailsResult } from "@/lib/engine/findEmails";
 
@@ -8,6 +9,7 @@ export type EnrichActionResult = { ok: true; result: EnrichResult } | { ok: fals
 
 // Server Action behind the "Enrich" button: runs the engine for one startup.
 export async function enrichStartupAction(startupId: unknown): Promise<EnrichActionResult> {
+  if (DEMO_MODE) return { ok: false, error: DEMO_NOTE };
   const id = z.string().min(1).max(50).safeParse(startupId);
   if (!id.success) return { ok: false, error: "Invalid startup id." };
   try {
@@ -23,6 +25,7 @@ export type FindEmailsActionResult = { ok: true; result: FindEmailsResult } | { 
 // Server Action behind the "Find emails" button: engine 3B for one startup.
 // No email is ever sent; the SMTP check stops before DATA.
 export async function findEmailsAction(startupId: unknown): Promise<FindEmailsActionResult> {
+  if (DEMO_MODE) return { ok: false, error: DEMO_NOTE };
   const id = z.string().min(1).max(50).safeParse(startupId);
   if (!id.success) return { ok: false, error: "Invalid startup id." };
   try {

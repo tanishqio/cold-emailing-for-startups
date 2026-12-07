@@ -4,6 +4,7 @@ import { getDraft, markDraftTestSent } from "@/lib/emails/drafts";
 import { isSmtpConfigured, sendTest } from "@/lib/emails/sendTest";
 import { recordSend } from "@/lib/outreach/outreach";
 import { DRAFT_KIND_LABELS, isDraftKind } from "@/lib/outreach/status";
+import { demoBlocked } from "@/lib/demoMode";
 
 const bodySchema = z.object({ method: z.enum(["smtp", "eml", "mailto"]) });
 
@@ -12,6 +13,8 @@ const bodySchema = z.object({ method: z.enum(["smtp", "eml", "mailto"]) });
 //   eml / mailto: the page already downloaded the .eml or opened the mail app; just record it
 // Then the draft becomes test_sent and the tracker gets the follow-up date.
 export async function POST(request: Request, ctx: RouteContext<"/api/emails/[draftId]/test-send">) {
+  const blocked = demoBlocked();
+  if (blocked) return blocked;
   const { draftId } = await ctx.params;
   let method: "smtp" | "eml" | "mailto";
   try {

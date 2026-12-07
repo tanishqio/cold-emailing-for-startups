@@ -171,7 +171,7 @@ Code: `src/lib/outreach/`. Writing a draft creates an `Outreach` row (`not_conta
 | `MATCH_SMOOTH_REASONS` | `true` to reword the top 20 reasons with the model |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | SMTP for test sends, e.g. Gmail `smtp.gmail.com`, `587`, your address and an [app password](https://support.google.com/accounts/answer/185833) |
 | `TEST_RECIPIENT` | The only address test emails go to (yours) |
-| `NEXT_PUBLIC_DEMO_MODE` | `true` on the hosted demo: founder emails show as `an***@domain.com` |
+| `NEXT_PUBLIC_DEMO_MODE` | `true` on the hosted demo: founder emails show as `an***@domain.com`, and Enrich, Find emails, CV extraction, email drafts and test sends are switched off ("AI features run locally"), because they need Ollama, the search keys and SMTP on your own machine. Leave it unset locally |
 
 ## Demo data
 

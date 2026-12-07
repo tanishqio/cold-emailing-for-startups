@@ -1,8 +1,11 @@
 import { CHAT_MODEL, OLLAMA_BASE_URL } from "@/lib/ollama";
+import { demoBlocked } from "@/lib/demoMode";
 
 // POST /api/cv/warmup - called when the upload page opens. A request with no prompt makes Ollama
 // load the model into memory, so the first extraction step does not wait 10-20 s for it.
 export async function POST() {
+  const blocked = demoBlocked();
+  if (blocked) return blocked;
   try {
     await fetch(`${OLLAMA_BASE_URL}/api/generate`, {
       method: "POST",
