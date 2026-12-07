@@ -15,7 +15,7 @@ One startup: the **Find emails** button on `/startups/[id]`. Reports:
 
 ```mermaid
 flowchart TD
-    A[Startup with a confirmed domain from 3A] --> Q{Confirmed or hand-added<br/>founder already?}
+    A[Startup with a confirmed domain from 3A] --> Q{Confirmed or hand-added founder,<br/>and 2+ founders already?}
     Q -- yes --> L
     Q -- no --> F2[F2: up to 2 searches<br/>'name founder OR co-founder OR CEO'<br/>'LEGAL NAME director founder'<br/>read titles + snippets from the API only]
     F2 --> R2{about OUR company?<br/>domain, MCA legal name, city,<br/>or 2+ description words}
@@ -128,8 +128,10 @@ published on the site or SMTP-valid on a non-catch-all domain, with its source.
   real founders of Alchemyst AI, whose LinkedIn snippets name only "Alchemyst". The
   founder-role check dropped FynoLabs' founder, whose GitHub bio says "Founder of
   FynoLabs" (not in the result title). Per the one-round time box this is not tuned.
-- **Stage 0 only runs when no confirmed founder exists**, so co-founders missing from a
-  company's own site (WaterScience's other two) are not looked for.
+- **Stage 0 first ran only when no confirmed founder existed**, so co-founders missing
+  from a company's own site (WaterScience's other two) were not looked for. It now also
+  runs when fewer than 2 founders are known, adding new ones up to 3 in total without
+  changing existing founders.
 
 ## Results (10 random enriched startups)
 

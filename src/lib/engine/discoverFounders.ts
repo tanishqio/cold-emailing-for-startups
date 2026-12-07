@@ -17,7 +17,7 @@ import { OUTPUT_DIR } from "@/lib/engine/http";
 import { searchHits, usableForFounders, type SearchHit } from "@/lib/engine/serper";
 import { fetchWayback } from "@/lib/engine/wayback";
 
-// Stage 0: find founders for a startup whose own site names none (3A found 0).
+// Stage 0: find founders for a startup with no confirmed founder, or fewer than 2.
 // F2 search results -> F3 trusted third-party pages -> F4 Wayback copies of the
 // company's own pages, with F5 (personal emails on the site) as corroboration.
 
@@ -47,7 +47,7 @@ type StartupInput = {
   sourceUrls: string[];
 };
 
-const MAX_FOUNDERS = 3;
+export const MAX_FOUNDERS = 3;
 const MAX_TRUSTED_PAGES = 3;
 const NEWS_HOSTS = ["yourstory.com", "inc42.com", "entrackr.com", "economictimes.indiatimes.com", "techcrunch.com", "vccircle.com", "thehindubusinessline.com"];
 const ACCELERATOR_HOSTS = ["ycombinator.com", "producthunt.com", "startupindia.gov.in"];

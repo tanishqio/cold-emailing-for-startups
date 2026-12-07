@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { dnsCheck } from "@/lib/engine/dnsCheck";
-import { discoverFounders, type DiscoveryReport } from "@/lib/engine/discoverFounders";
+import { discoverFounders, MAX_FOUNDERS, type DiscoveryReport } from "@/lib/engine/discoverFounders";
 import { emailLadder, type LadderResult } from "@/lib/engine/emailLadder";
 import { OUTPUT_DIR } from "@/lib/engine/http";
 import { searchesUsed } from "@/lib/engine/serper";
@@ -52,10 +52,12 @@ async function run(startupId: string, skipSmtp: boolean, force: boolean): Promis
   };
   if (!startup.domain || !startup.website) return { ...base, skipped: "no confirmed domain (run 3A first)", durationMs: Date.now() - startedAt };
 
-  // Stage 0: only when no confirmed (or hand-added) founder exists yet.
+  // Stage 0: when no confirmed (or hand-added) founder exists yet, or fewer than 2
+  // founders are known (to find co-founders). Demo rows with no confidence don't count.
   let discovery: DiscoveryReport | null = null;
-  const trusted = startup.founders.filter((f) => f.confidence === "confirmed" || f.confidence === "manual");
-  if (trusted.length === 0) {
+  const known = startup.founders.filter((f) => f.confidence);
+  const trusted = known.filter((f) => f.confidence === "confirmed" || f.confidence === "manual");
+  if (trusted.length === 0 || known.length < 2) {
     discovery = await discoverFounders({
       name: startup.name, domain: startup.domain, website: startup.website, city: startup.city,
       description: startup.description, sector: startup.sector, sourceUrls: startup.sourceUrls,
@@ -112,12 +114,14 @@ async function run(startupId: string, skipSmtp: boolean, force: boolean): Promis
   return result;
 }
 
-// New founders from Stage 0. Hand-added and confirmed founders are never changed
-// or deleted; a "likely" founder can be upgraded to confirmed and gain sources.
+// New founders from Stage 0, up to MAX_FOUNDERS in total. Hand-added and confirmed
+// founders are never changed or deleted; a "likely" founder can be upgraded to
+// confirmed and gain sources.
 async function saveFounders(startupId: string, discovery: DiscoveryReport) {
   const existing = await db.founder.findMany({ where: { startupId } });
+  let room = MAX_FOUNDERS - existing.filter((e) => e.confidence).length;
   for (const f of discovery.founders) {
-    const same = existing.find((e) => e.name.toLowerCase() === f.name.toLowerCase());
+    const same = existing.find((e) => samePerson(e.name, f.name));
     if (same) {
       if (same.confidence === "likely") {
         await db.founder.update({
@@ -127,14 +131,35 @@ async function saveFounders(startupId: string, discovery: DiscoveryReport) {
       }
       continue;
     }
+    if (room <= 0) continue;
+    room--;
     const [firstName, ...rest] = f.name.split(/\s+/);
-    await db.founder.create({
+    existing.push(await db.founder.create({
       data: {
         startupId, name: f.name, firstName, lastName: rest.join(" ") || null, role: f.role,
         foundVia: f.foundVia, confidence: f.confidence, sourceUrls: f.sourceUrls,
       },
-    });
+    }));
   }
+}
+
+// "N Sudeep" and "Sudeep Nadukkandy" are the same person: every full word of the
+// shorter name is in the longer one, and each initial matches another word there.
+export function samePerson(a: string, b: string): boolean {
+  const words = (s: string) => s.toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
+  const [short, long] = [words(a), words(b)].sort((x, y) => x.length - y.length);
+  if (!short.length) return false;
+  const rest = [...long];
+  for (const w of short.filter((w) => w.length > 1)) {
+    const i = rest.indexOf(w);
+    if (i < 0) return false;
+    rest.splice(i, 1);
+  }
+  return short.filter((w) => w.length === 1).every((initial) => {
+    const i = rest.findIndex((w) => w.startsWith(initial));
+    if (i >= 0) rest.splice(i, 1);
+    return i >= 0;
+  });
 }
 
 // Candidates, evidence, the domain's pattern and catch-all result, and the company inbox.
