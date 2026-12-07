@@ -18,6 +18,8 @@ export async function saveExtractedProfile(
     linkedinUrl: cv.linkedinUrl,
     githubUrl: cv.githubUrl,
     portfolioUrl: cv.portfolioUrl,
+    email: cv.emails[0] ?? null,
+    phone: cv.phones[0] ?? null,
     skills: cv.skills,
     interests: [], // not extracted any more
     cvText: upload.text,
@@ -32,7 +34,7 @@ export async function saveExtractedProfile(
         fileName: upload.fileName,
         rawText: upload.text,
         links: upload.links,
-        regexFacts: { emails: cv.emails, linkedinUrl: cv.linkedinUrl, githubUrl: cv.githubUrl, portfolioUrl: cv.portfolioUrl },
+        regexFacts: { emails: cv.emails, phones: cv.phones, linkedinUrl: cv.linkedinUrl, githubUrl: cv.githubUrl, portfolioUrl: cv.portfolioUrl },
         llmFacts: cv as unknown as Prisma.InputJsonValue,
         llmStatus: "ok",
         llmModel: upload.model,

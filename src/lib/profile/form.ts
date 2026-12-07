@@ -32,6 +32,8 @@ export type ProfileForm = {
   linkedinUrl: string | null;
   githubUrl: string | null;
   portfolioUrl: string | null;
+  email: string | null;
+  phone: string | null;
   skills: string[];
   education: EducationForm[];
   experience: ExperienceForm[];
@@ -57,6 +59,8 @@ export function emptyProfile(): ProfileForm {
     linkedinUrl: null,
     githubUrl: null,
     portfolioUrl: null,
+    email: null,
+    phone: null,
     skills: [],
     education: [],
     experience: [],
@@ -82,6 +86,8 @@ export function toForm(p: Record<string, unknown> & ProfileResponse): ProfileFor
     linkedinUrl: p.linkedinUrl,
     githubUrl: p.githubUrl,
     portfolioUrl: p.portfolioUrl,
+    email: p.email ?? null,
+    phone: p.phone ?? null,
     skills: p.skills ?? [],
     education: (p.education ?? []).map((e) => ({
       institution: e.institution,

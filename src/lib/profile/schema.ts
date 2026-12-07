@@ -93,6 +93,8 @@ export const confirmedProfileSchema = z.object({
   linkedinUrl: optionalUrl,
   githubUrl: optionalUrl,
   portfolioUrl: optionalUrl,
+  email: optionalText.pipe(z.email({ error: "Enter a valid email address" }).nullable()).default(null),
+  phone: optionalText.default(null),
   skills: stringList,
   education: z.array(confirmedEducationSchema).max(20),
   experience: z.array(confirmedExperienceSchema).max(30),

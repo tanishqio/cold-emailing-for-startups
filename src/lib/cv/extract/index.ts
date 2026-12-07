@@ -19,6 +19,7 @@ export type ParsedCv = {
   githubUrl: string | null;
   portfolioUrl: string | null;
   emails: string[];
+  phones: string[];
   education: EducationEntry[];
   experience: ExperienceEntry[];
   skills: string[];
@@ -110,6 +111,7 @@ export async function extractCv(text: string, annotationLinks: string[], emit: E
     githubUrl: regex.githubUrl,
     portfolioUrl: regex.portfolioUrl,
     emails: regex.emails,
+    phones: regex.phones,
     education,
     experience,
     skills,

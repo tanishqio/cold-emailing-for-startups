@@ -59,6 +59,8 @@ model UserProfile {
   linkedinUrl  String?
   githubUrl    String?
   portfolioUrl String?
+  email        String?          // from the CV header, editable
+  phone        String?          // from the CV header, editable
   confirmedAt  DateTime         @default(now())
   verifiedAt   DateTime?        // set when the user finalizes the profile; matching uses verified profiles only
   cvText       String?          // raw text of the last uploaded CV
