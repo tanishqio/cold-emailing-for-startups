@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { llmJson } from "@/lib/cv/extract/llm";
+import { findGrade } from "@/lib/cv/extract/grade";
 import { findDateRange } from "@/lib/cv/extract/lines";
 import { appearsIn, tidy } from "@/lib/cv/extract/text";
 
@@ -22,27 +23,6 @@ const INSTITUTION = /\b(university|institute|college|school|academy|vidyalaya|vi
 const DEGREE =
   /\b(b\.?\s?tech|m\.?\s?tech|b\.e\b\.?|m\.e\b\.?|b\.?sc|m\.?sc|bca|mca|bba|mba|ph\.?d|bachelor'?s?|master'?s?|diploma|doctorate|class\s+(x|xii|10|12)(th)?|10th|12th|ssc|hsc|cbse|icse|senior secondary|higher secondary|secondary)\b/i;
 const NOISE = /^(relevant )?coursework\b|^courses?\b|^thesis\b|^activities\b/i;
-
-// CGPA: 8.9/10, CGPA 8.17, 8.7 CGPA, GPA: 3.8/4.0, Aggregate: 70%, Percentage: 87.4%
-const GRADE_PATTERNS = [
-  /\b(?:c?gpa|cpi|sgpa)\s*[:\-]?\s*(\d{1,2}(?:\.\d{1,2})?)(?:\s*\/\s*(\d{1,3}(?:\.\d)?))?/i,
-  /\b(\d{1,2}(?:\.\d{1,2})?)(?:\s*\/\s*(\d{1,3}(?:\.\d)?))?\s*(?:c?gpa|cpi)\b/i,
-  /\b(?:aggregate|percentage|marks|score)\s*[:\-]?\s*(\d{2,3}(?:\.\d{1,2})?)\s*%/i,
-  /\b(\d{2,3}(?:\.\d{1,2})?)\s*%/,
-];
-
-export function findGrade(text: string): Pick<EducationEntry, "grade" | "gradeValue" | "gradeScale"> {
-  for (const [index, pattern] of GRADE_PATTERNS.entries()) {
-    const match = pattern.exec(text);
-    if (!match) continue;
-    const value = Number(match[1]);
-    const percent = index >= 2;
-    const scale = percent ? 100 : match[2] ? Number(match[2]) : value <= 4 ? 4 : 10;
-    if (!Number.isFinite(value) || value > scale) continue;
-    return { grade: tidy(match[0]), gradeValue: value, gradeScale: scale };
-  }
-  return { grade: null, gradeValue: null, gradeScale: null };
-}
 
 function years(text: string): { startYear: number | null; endYear: number | null } {
   const range = findDateRange(text);
