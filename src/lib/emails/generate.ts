@@ -1,17 +1,30 @@
 import { z } from "zod";
 import { contextText, type EmailContext } from "@/lib/emails/context";
-import { templateEmail, type EmailText } from "@/lib/emails/template";
+import {
+  ASK_LINE,
+  BODY_WORD_LIMIT,
+  POINTERS_HEADER,
+  RESUME_LINE,
+  assembleFirst,
+  assembleFollowUp,
+  mainBody,
+  strongFact,
+  templateEmail,
+  type EmailText,
+} from "@/lib/emails/template";
 import { ungroundedTerms } from "@/lib/grounding";
 import type { SharedFact } from "@/lib/matching/types";
 import { CHAT_MODEL, chat, chatStream, type ChatMessage } from "@/lib/ollama";
 import { followUpNumber, type DraftKind } from "@/lib/outreach/status";
 
 // Writes one email with the local model:
-// prompt → JSON {subject, body} (zod) → grounding check → one retry → template fallback.
+// draft from the facts (template.ts) -> the model rewords the opening, pointers and fit line ->
+// JSON {subject, body} (zod) -> the fixed lines are put back from code -> checks -> one retry ->
+// the template email if it still fails.
 
 const emailSchema = z.object({
-  subject: z.string().trim().min(3).max(90),
-  body: z.string().trim().min(40).max(1500),
+  subject: z.string().trim().min(3).max(120),
+  body: z.string().trim().min(20).max(2000),
 });
 const EMAIL_JSON_SCHEMA = z.toJSONSchema(emailSchema);
 
@@ -24,21 +37,30 @@ export type GeneratedEmail = EmailText & {
 };
 
 const FLATTERY = /\b(amazing|inspiring|visionary|incredible|awesome|revolutionary|game.?chang\w*|huge fan|admire|impressed|impressive)\b/i;
+const BANNED = [
+  /\bhope (this|you|the email)\b[^.]*\b(well|finds)\b/i,
+  /\bcame across\b/i,
+  /\breaching out\b/i,
+  /\b(passionate|synergy|synergies|leverage|leveraging|cutting.edge|innovative|thrilled|excited to|disrupt\w*|world.class|rockstar|ninja|go.getter|value.add)\b/i,
+];
+const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F2FF}]/u;
+// "We both live in Bengaluru", "we share an interest in Python": weak overlaps never go in the email.
+const SHARED_WORDS = /\b(we('re| are)? both|we both|both of us|we share|we have in common|in common|like you|like me|same (city|sector|space|interest|stack|skills?))\b/i;
 
-function factLine(f: SharedFact): string {
-  return `- ${f.kind}: ${f.label}${f.detail ? ` (${f.detail})` : ""}`;
-}
+const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
 function inputBlock(ctx: EmailContext): string {
   const u = ctx.user;
+  const fact = strongFact(ctx);
   return [
     "STUDENT (the sender)",
     `name: ${u.name}`,
-    u.headline && `headline: ${u.headline}`,
-    u.colleges.length > 0 && `colleges: ${u.colleges.join("; ")}`,
-    u.companies.length > 0 && `past companies: ${u.companies.join("; ")}`,
-    u.skills.length > 0 && `skills: ${u.skills.slice(0, 10).join(", ")}`,
-    u.whyOutreach && `why reaching out: ${u.whyOutreach}`,
+    u.college && `college: ${u.college}`,
+    u.gradYear && `graduation year: ${u.gradYear}`,
+    u.degree && `degree: ${u.degree}${u.field ? ` ${u.field}` : ""}`,
+    "CV results (the only facts the pointers may use):",
+    ...u.experience.flatMap((e) => e.bullets.map((b) => `- at ${e.company}: ${b}`)),
+    ...u.achievements.map((a) => `- ${a.kind}: ${a.text || a.summary}`),
     "",
     "FOUNDER (the reader)",
     `name: ${ctx.founder.name} (greet as ${ctx.founder.firstName})`,
@@ -48,67 +70,79 @@ function inputBlock(ctx: EmailContext): string {
     "STARTUP",
     `name: ${ctx.startup.name}`,
     ctx.startup.sector && `sector: ${ctx.startup.sector}`,
-    ctx.startup.city && `city: ${ctx.startup.city}`,
     `description: ${ctx.startup.description ?? "(none)"}`,
     "",
-    "SHARED FACTS (what the student and the founder have in common)",
-    ctx.sharedFacts.length ? ctx.sharedFacts.map(factLine).join("\n") : "(none found)",
+    `STRONG SHARED FACT: ${fact ? `${fact.kind} ${fact.label}` : "(none: do not write any line about having something in common)"}`,
   ]
-    .filter((line) => line !== false && line !== null)
+    .filter((line): line is string => typeof line === "string")
     .join("\n");
 }
 
 const RULES = `Rules:
-- Reply with JSON: {"subject": "...", "body": "..."}. The body is plain text with line breaks, greeting the founder by first name and signed with the student's name.
-- Do not invent anything. Use only names, colleges, companies, skills and numbers written in the input.
-- No flattery (no "amazing", "impressed", "inspiring", "visionary", "huge fan").
-- No placeholders like [Name].`;
+- Reply with JSON: {"subject": "...", "body": "..."}. The body is plain text with \\n line breaks and blank lines, exactly like the draft.
+- Keep the format of the draft line by line. Never write paragraphs.
+- Do not invent anything. Every name, college, company and number must be in the input. Never change or round a number.
+- Do not write about the same city, sector, skills or interests as something you "share". Only the STRONG SHARED FACT may be mentioned.
+- No em dashes. No "I hope this finds you well", no "I came across your profile", no flattery, no buzzwords, no emojis, no placeholders like [Name].`;
 
 export function buildMessages(ctx: EmailContext, kind: DraftKind, previous: PreviousEmail | null, avoid: string[]): ChatMessage[] {
   const n = followUpNumber(kind);
   const retryNote = avoid.length ? `\n\nYour last draft was rejected because: ${avoid.join("; ")}. Fix that.` : "";
+  const draft = templateEmail(ctx, kind);
 
   if (n === 0) {
     return [
       {
         role: "system",
-        content: `You write short, honest cold emails from a student to a startup founder, asking about internships.
-- Subject under 8 words.
-- Body 80 to 120 words.
-- Mention at least one of the SHARED FACTS in a natural way.${ctx.sharedFacts.length === 0 ? " (There are none, so focus on the startup.)" : ""}
-- Say one specific thing about the startup, taken from its description.
-- Make one clear small ask: a 15-minute chat, or whether they are hiring interns.
+        content: `You polish a short cold email from a student to a startup founder, asking for an internship.
+You get the facts and a DRAFT that is already in the right format. Change only:
+- the opening line (after "Hi ..."): who the student is and what the startup does, in plain words, one sentence;
+- the lines starting with "- ": 2 or 3 of the student's strongest real results, each under 16 plain words, keeping its real numbers; prefer ones that fit the startup;
+- the one line just before "I'm a ... grad" (if there is one): why this startup, using only its description.
+Copy every other line exactly: the greeting, "${POINTERS_HEADER}", the graduation line, "${ASK_LINE}", "${RESUME_LINE}" and the signature.
+The body must stay under ${BODY_WORD_LIMIT} words above "Thanks,".
 ${RULES}`,
       },
-      { role: "user", content: inputBlock(ctx) + retryNote },
+      { role: "user", content: `${inputBlock(ctx)}\n\nDRAFT\nsubject: ${draft.subject}\n${draft.body}${retryNote}` },
     ];
   }
 
-  const usedFacts = previous?.factsUsed.map((f) => f.label) ?? [];
   return [
     {
       role: "system",
-      content: `You write polite follow-up emails from a student to a startup founder who has not replied yet.
-- This is follow-up number ${n}. Subject: "Re: " plus the earlier subject.
-- Body 40 to 60 words, shorter than the first email. No guilt, no pressure.
-- Add exactly one new detail that the earlier email did not use: another SHARED FACT, a skill of the student, or something from the startup's description.
-- Repeat the same small ask (a 15-minute chat, or whether they are hiring interns).
+      content: `You write a very short follow-up from a student to a startup founder who has not replied yet.
+Same tone as the draft: 2 to 4 short lines between "Hi ..." and "Thanks,", no pressure, no guilt, no new claims.
+Mention the startup by name and that the resume is attached again. Keep the greeting and the signature exactly.
 ${RULES}`,
     },
     {
       role: "user",
-      content: `${inputBlock(ctx)}
-
-EARLIER EMAIL
-subject: ${previous?.subject ?? "(none)"}
-${previous?.body ?? ""}
-${usedFacts.length ? `It already used: ${usedFacts.join(", ")}` : ""}${retryNote}`,
+      content: `STARTUP: ${ctx.startup.name}\nFOUNDER: greet as ${ctx.founder.firstName}\n\nEARLIER EMAIL\nsubject: ${previous?.subject ?? "(none)"}\n${previous?.body ?? ""}\n\nDRAFT\nsubject: ${draft.subject}\n${draft.body}${retryNote}`,
     },
   ];
 }
 
-function words(text: string): number {
-  return text.split(/\s+/).filter(Boolean).length;
+// Takes the model's reworded lines and puts them back into the fixed format.
+export function rebuildFromModel(email: EmailText, ctx: EmailContext, kind: DraftKind): { email: EmailText | null; problem: string | null } {
+  const lines = email.body.split("\n").map((l) => l.trim());
+  const n = followUpNumber(kind);
+
+  if (n > 0) {
+    const thanks = lines.findIndex((l) => /^thanks,?$/i.test(l));
+    const middle = lines.slice(1, thanks >= 0 ? thanks : undefined).filter((l) => l && !/^hi\b/i.test(l));
+    if (middle.length < 1 || middle.length > 4) return { email: null, problem: "the follow-up must be 2 to 4 short lines" };
+    return { email: assembleFollowUp(ctx, middle), problem: null };
+  }
+
+  const pointers = lines.filter((l) => /^[-*•]\s+\S/.test(l)).map((l) => l.replace(/^[-*•]\s+/, ""));
+  const opening = lines.find((l) => /^I('m| am)\b/i.test(l) && !/\bgrad\b|join immediately/i.test(l));
+  const gradIndex = lines.findIndex((l) => /\bgrad\b|join immediately/i.test(l));
+  const lastPointer = lines.reduce((last, l, i) => (/^[-*•]\s+\S/.test(l) ? i : last), -1);
+  const fit = lastPointer >= 0 && gradIndex > lastPointer ? lines.slice(lastPointer + 1, gradIndex).find((l) => l) ?? null : null;
+
+  if (!opening) return { email: null, problem: "the opening line is missing" };
+  if (pointers.length < 2 || pointers.length > 3) return { email: null, problem: `it has ${pointers.length} pointers, it must have 2 or 3` };
+  return { email: assembleFirst(ctx, { opening, pointers, fit }), problem: null };
 }
 
 // Every check the draft must pass. Returns the problems found (empty = OK).
@@ -116,22 +150,37 @@ export function checkEmail(email: EmailText, ctx: EmailContext, kind: DraftKind,
   const problems: string[] = [];
   const n = followUpNumber(kind);
   const allowed = contextText(ctx, previous ? [previous.subject, previous.body] : []);
+  const text = mainBody(email.body);
 
-  const invented = [...new Set([...ungroundedTerms(email.subject, allowed, [], false), ...ungroundedTerms(email.body, allowed)])];
+  const invented = [...new Set([...ungroundedTerms(email.subject, allowed, [], false), ...ungroundedTerms(text, allowed)])];
   if (invented.length) problems.push(`it names things not in the input: ${invented.join(", ")}`);
 
-  const count = words(email.body);
-  // A little slack around the asked-for length; a 3B model rarely lands exactly.
-  if (n === 0 && (count < 55 || count > 160)) problems.push(`the body has ${count} words, it must be 80 to 120`);
-  if (n > 0 && (count < 25 || count > 90)) problems.push(`the body has ${count} words, it must be 40 to 60`);
-  if (n === 0 && words(email.subject) > 9) problems.push("the subject is longer than 8 words");
+  // Every number in a pointer must be in the student's own CV, not just somewhere in the input.
+  const cv = [ctx.user.cvText, ...ctx.user.experience.flatMap((e) => e.bullets), ...ctx.user.achievements.map((a) => a.text)].join("\n");
+  for (const line of text.split("\n").filter((l) => l.startsWith("- "))) {
+    for (const number of line.match(/\d[\d,.]*/g) ?? []) {
+      const value = number.replace(/[.,]+$/, "");
+      if (!cv.includes(value)) problems.push(`the number ${value} is not in the CV`);
+    }
+  }
+
+  const strong = strongFact(ctx);
+  for (const sentence of text.split(/(?<=[.!?])\s+|\n+/)) {
+    if (SHARED_WORDS.test(sentence) && !(strong && sentence.toLowerCase().includes(strong.label.toLowerCase()))) {
+      problems.push(`it mentions a weak shared fact (city, sector or skill): "${sentence.trim()}"`);
+    }
+  }
+
+  const count = words(text);
+  if (n === 0 && count > BODY_WORD_LIMIT + 10) problems.push(`the body has ${count} words, it must be under ${BODY_WORD_LIMIT}`);
+  if (n > 0 && count > 55) problems.push(`the follow-up has ${count} words, keep it to a few short lines`);
 
   if (/\[[^\]]*\]|\{[^}]*\}/.test(email.body)) problems.push("it has a placeholder in brackets");
-  if (FLATTERY.test(email.body)) problems.push("it uses flattery");
-  if (n === 0 && ctx.sharedFacts.length > 0 && factsUsedIn(email.body, ctx.sharedFacts).length === 0) {
-    problems.push("it does not mention any shared fact");
-  }
-  return problems;
+  if (FLATTERY.test(text)) problems.push("it uses flattery");
+  if (/—/.test(email.body)) problems.push("it uses an em dash");
+  if (EMOJI.test(email.body)) problems.push("it uses an emoji");
+  for (const re of BANNED) if (re.test(text)) problems.push(`it uses a stock phrase or buzzword (${text.match(re)?.[0]})`);
+  return [...new Set(problems)];
 }
 
 // The shared facts the email actually relies on (their label appears as a whole word in the text).
@@ -183,12 +232,12 @@ export async function generateEmail(
     let raw = "";
     try {
       if (attempt === 1 && onToken) {
-        for await (const piece of chatStream(messages, { format: EMAIL_JSON_SCHEMA, temperature: 0.5 })) {
+        for await (const piece of chatStream(messages, { format: EMAIL_JSON_SCHEMA, temperature: 0.4 })) {
           raw += piece;
           onToken(piece);
         }
       } else {
-        raw = await chat(messages, { format: EMAIL_JSON_SCHEMA, temperature: 0.3 });
+        raw = await chat(messages, { format: EMAIL_JSON_SCHEMA, temperature: 0.2 });
       }
     } catch (error) {
       console.warn(`[emails] Ollama unavailable (${(error as Error).message}), using the template`);
@@ -196,16 +245,21 @@ export async function generateEmail(
       break;
     }
 
-    const email = parseEmail(raw);
-    if (!email) {
+    const parsed = parseEmail(raw);
+    if (!parsed) {
       problems.push("the reply was not valid JSON with a subject and a body");
       continue;
     }
-    const found = checkEmail(email, ctx, kind, previous);
-    if (found.length === 0) return finish(email, ctx, CHAT_MODEL, problems);
+    const rebuilt = rebuildFromModel(parsed, ctx, kind);
+    if (!rebuilt.email) {
+      problems.push(rebuilt.problem!);
+      continue;
+    }
+    const found = checkEmail(rebuilt.email, ctx, kind, previous);
+    if (found.length === 0) return finish(rebuilt.email, ctx, CHAT_MODEL, problems);
     console.warn(`[emails] draft ${attempt} rejected: ${found.join("; ")}`);
     problems.push(...found);
   }
 
-  return finish(templateEmail(ctx, kind, previous?.factsUsed ?? []), ctx, "template", problems);
+  return finish(templateEmail(ctx, kind), ctx, "template", problems);
 }

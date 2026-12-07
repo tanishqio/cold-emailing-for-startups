@@ -170,12 +170,13 @@ Code: `src/lib/matching/`. `score.ts` is a pure function, `scoreFounder(userFact
 
 ## Email grounding (Part 5)
 
-Code: `src/lib/emails/`. The model gets your profile, the founder, the startup and the shared facts, and must return JSON `{subject, body}` (validated with zod): subject under 8 words, body 80-120 words, at least one shared fact, one specific thing from the startup's description, one small ask (a 15-minute chat or whether they hire interns), no flattery. Follow-ups (day 3, 7, 14) are 40-60 words and add one detail the earlier emails did not use.
+Code: `src/lib/emails/`. Every first email has the same short, scannable format (`template.ts`): subject `Internship at <Startup> - <Your name>`, a greeting, one opening line (who you are and what the startup does), one "We're both from..." line only for a shared college or past company, "A bit of what I've done:" with 2-3 pointers (your strongest CV results with their real numbers, preferring ones that fit the startup), an optional fit line, your graduation line, "Can you help me with this?", "Attaching my resume." and a signature with your LinkedIn and GitHub when the profile has them. City, sector and skill overlaps stay in the match score and are never written as "shared". The code builds this draft from the facts; the local model may only reword the opening, the pointers and the fit line (JSON `{subject, body}`, validated with zod), and the fixed lines are put back from code. Follow-ups (day 3, 7, 14) are 2-4 short lines with the same signature.
 
 Every draft is checked before it is shown as final:
 
 - every number, every well-known company or college (Google, Razorpay, IIT...), every college-like phrase and every capitalised name in the body must appear in the inputs;
-- length, placeholders like `[Name]`, and that at least one shared fact is mentioned;
+- every number in a pointer must be in your CV, and no line may claim a weak shared fact ("we're both in Bengaluru", "we share an interest in Python");
+- length (under about 110 words above the signature), placeholders like `[Name]`, em dashes, stock phrases ("I hope this finds you well", "I came across your profile"), buzzwords and emojis;
 - sentences with flattery ("impressed", "amazing") are dropped.
 
 A failed draft is regenerated once with the reasons; if it fails again, or Ollama is down, a template email built only from the facts is used. The facts the final email uses are saved in `EmailDraft.factsUsed` and shown as chips under the editor. The check catches invented names and numbers, not every wrong claim (a small model can still write "currently interning" about a past internship), which is why you review every email before sending.

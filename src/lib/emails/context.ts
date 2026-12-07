@@ -17,6 +17,16 @@ export type EmailContext = {
     skills: string[];
     interests: string[];
     whyOutreach: string | null;
+    // For the cold email format: the main degree, its last year, every CV bullet and achievement,
+    // the profile links, and the raw CV text (every number in an email must be in it).
+    college: string | null;
+    gradYear: number | null;
+    degree: string | null; // "B.Tech"
+    field: string | null; // "CSE"
+    experience: { company: string; title: string | null; bullets: string[] }[];
+    achievements: { kind: string; text: string; summary: string }[];
+    links: { linkedin: string | null; github: string | null; portfolio: string | null };
+    cvText: string;
   };
   founder: { id: string; name: string; firstName: string; role: string; bio: string | null; education: string[]; experience: string[] };
   startup: { name: string; sector: string | null; city: string | null; description: string | null };
@@ -72,6 +82,11 @@ export async function loadEmailContext(userId: string, founderId: string): Promi
       skills: profile.skills,
       interests: profile.interests,
       whyOutreach: profile.whyOutreach,
+      ...mainDegree(profile.education),
+      experience: profile.experience.map((e) => ({ company: e.company, title: e.title, bullets: e.bullets })),
+      achievements: profile.achievements.map((a) => ({ kind: a.kind, text: a.text, summary: a.summary })),
+      links: { linkedin: profile.linkedinUrl, github: profile.githubUrl, portfolio: profile.portfolioUrl },
+      cvText: profile.cvText ?? "",
     },
     founder: {
       id: founder.id,
@@ -102,6 +117,15 @@ export function contextText(ctx: EmailContext, extra: string[] = []): string {
     ...ctx.user.skills,
     ...ctx.user.interests,
     ctx.user.whyOutreach,
+    ctx.user.degree,
+    ctx.user.field,
+    ctx.user.gradYear ? String(ctx.user.gradYear) : null,
+    ...ctx.user.experience.flatMap((e) => [e.title, ...e.bullets]),
+    ...ctx.user.achievements.flatMap((a) => [a.text, a.summary]),
+    ctx.user.links.linkedin,
+    ctx.user.links.github,
+    ctx.user.links.portfolio,
+    ctx.user.cvText,
     ctx.founder.name,
     ctx.founder.role,
     ctx.founder.bio,
@@ -116,4 +140,26 @@ export function contextText(ctx: EmailContext, extra: string[] = []): string {
   ]
     .filter(Boolean)
     .join("\n");
+}
+
+// The degree the email talks about: the first one that is not school (Class XII, CBSE...).
+const SCHOOL = /\b(class|school|cbse|icse|hsc|ssc|xii|x)\b/i;
+const FIELD_SHORT: [RegExp, string][] = [
+  [/computer science/i, "CSE"],
+  [/information technology/i, "IT"],
+  [/electronics/i, "ECE"],
+  [/electrical/i, "EE"],
+  [/mechanical/i, "ME"],
+  [/civil/i, "Civil"],
+  [/chemical/i, "Chemical"],
+  [/data science/i, "Data Science"],
+];
+
+function mainDegree(education: { institution: string; degree: string | null; field: string | null; endYear: number | null }[]) {
+  const e = education.find((x) => !SCHOOL.test(`${x.degree ?? ""} ${x.institution}`)) ?? null;
+  if (!e) return { college: null, gradYear: null, degree: null, field: null };
+  const degree = e.degree?.split(",")[0].trim() || null;
+  const fieldText = e.field ?? e.degree?.split(",").slice(1).join(",") ?? "";
+  const field = FIELD_SHORT.find(([re]) => re.test(fieldText))?.[1] ?? (fieldText.trim() || null);
+  return { college: e.institution, gradYear: e.endYear, degree, field };
 }
