@@ -32,6 +32,7 @@ export type FounderCandidate = {
   experience: { company: string }[];
   startup: { id: string; name: string; sector: string | null; city: string | null; description: string | null };
   emailConfidence: string | null; // high | medium | low, from the primary EmailCandidate
+  likely: boolean; // Founder.confidence = likely: only one source names this person
   fit: FitResult;
 };
 

@@ -58,6 +58,7 @@ export async function loadEmailContext(userId: string, founderId: string): Promi
       experience: founder.experience,
       startup: founder.startup,
       emailConfidence: founder.emails[0]?.confidence ?? null,
+      likely: founder.confidence === "likely",
       fit: { points: 0, mode: "keywords", matchedSkills: matchSkills(user, text) },
     }).sharedFacts;
   }

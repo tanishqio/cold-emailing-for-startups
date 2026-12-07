@@ -37,6 +37,7 @@ async function loadCandidates(user: UserFacts) {
           role: true,
           bio: true,
           sourceUrls: true,
+          confidence: true,
           education: { select: { institution: true, startYear: true, endYear: true } },
           experience: { select: { company: true } },
           emails: { where: { isPrimary: true }, select: { confidence: true }, take: 1 },
@@ -68,16 +69,19 @@ async function loadCandidates(user: UserFacts) {
         experience: f.experience,
         startup: { id: s.id, name: s.name, sector: s.sector, city: s.city, description: s.description },
         emailConfidence: f.emails[0]?.confidence ?? null,
+        likely: f.confidence === "likely",
         fit: fits.get(s.id)!,
       })),
   );
   return { candidates, fitMode: mode };
 }
 
-// Sort by score, then email confidence, then number of shared facts.
+// Sort by score, then confirmed founders before likely ones (one source only), then email
+// confidence, then number of shared facts. Likely founders also carry a "Likely" badge.
 function compare(a: Ranked, b: Ranked): number {
   return (
     b.result.score - a.result.score ||
+    Number(a.founder.likely) - Number(b.founder.likely) ||
     (EMAIL_RANK[b.founder.emailConfidence ?? ""] ?? 0) - (EMAIL_RANK[a.founder.emailConfidence ?? ""] ?? 0) ||
     b.result.sharedFacts.length - a.result.sharedFacts.length
   );
