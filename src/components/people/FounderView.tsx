@@ -14,12 +14,12 @@ import { Section } from "@/components/Section";
 import { AnimatedBackground } from "@/components/ui/animated-background";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { FounderSourceLabel } from "@/lib/founderSource";
+import type { FounderSource } from "@/lib/founderSource";
 import type { EmailBadge as EmailBadgeKind, MatchItem } from "@/lib/matching/getMatches";
 import type { FounderDetail } from "@/lib/startups/getFounder";
 import { useFetchJson } from "@/lib/useFetchJson";
 
-type Data = { founder: FounderDetail; source: FounderSourceLabel; emailBadge: EmailBadgeKind; match: MatchItem | null; hasDraft: boolean };
+type Data = { founder: FounderDetail; source: FounderSource; emailBadge: EmailBadgeKind; match: MatchItem | null; hasDraft: boolean };
 
 const TABS = [
   { id: "why", label: "Why this match" },

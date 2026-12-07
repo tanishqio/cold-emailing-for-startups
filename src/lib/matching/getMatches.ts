@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { founderSourceLabel, type FounderSourceLabel } from "@/lib/founderSource";
+import { founderSource, type FounderSource } from "@/lib/founderSource";
 import { matchLabel } from "@/lib/matching/score";
 import { startupSectors } from "@/lib/matching/sectors";
 import type { Breakdown, MatchLabel, SharedFact, StoredBreakdown } from "@/lib/matching/types";
@@ -18,7 +18,7 @@ export type MatchItem = {
   founderId: string;
   name: string;
   role: string;
-  source: FounderSourceLabel;
+  source: FounderSource;
   startup: { id: string; name: string; city: string | null; sector: string | null; sectors: SectorKey[] };
   score: number;
   label: MatchLabel;
@@ -37,6 +37,8 @@ const MATCH_INCLUDE = {
       name: true,
       role: true,
       sourceUrls: true,
+      foundVia: true,
+      confidence: true,
       startup: { select: { id: true, name: true, city: true, sector: true, description: true, domain: true } },
       emails: { where: { isPrimary: true }, select: { address: true, confidence: true }, take: 1 },
     },
@@ -57,7 +59,7 @@ function toItem(row: MatchRow): MatchItem {
     founderId: founder.id,
     name: founder.name,
     role: founder.role,
-    source: founderSourceLabel(founder, founder.startup.domain),
+    source: founderSource(founder, founder.startup.domain),
     startup: {
       id: founder.startup.id,
       name: founder.startup.name,

@@ -14,7 +14,7 @@ import { DEMO_MODE } from "@/lib/demoMode";
 import type { DraftView } from "@/lib/emails/drafts";
 import { partialJsonString } from "@/lib/emails/partialJson";
 import { testSubject } from "@/lib/emails/testSubject";
-import type { FounderSourceLabel } from "@/lib/founderSource";
+import type { FounderSource } from "@/lib/founderSource";
 import { DRAFT_KINDS, DRAFT_KIND_LABELS, type DraftKind } from "@/lib/outreach/status";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +23,7 @@ export type EditorFounder = {
   name: string;
   role: string;
   startupName: string;
-  source: FounderSourceLabel;
+  source: FounderSource;
   email: { address: string } | null;
 };
 

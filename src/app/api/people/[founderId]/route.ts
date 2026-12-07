@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { getDemoUser } from "@/lib/demoUser";
-import { founderSourceLabel } from "@/lib/founderSource";
+import { founderSource } from "@/lib/founderSource";
 import { emailBadge, getMatch } from "@/lib/matching/getMatches";
 import { getFounder } from "@/lib/startups/getFounder";
 
@@ -17,7 +17,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/people/[fou
     if (!founder) return Response.json({ error: "Founder not found." }, { status: 404 });
     return Response.json({
       founder,
-      source: founderSourceLabel(founder, founder.startup.domain),
+      source: founderSource(founder, founder.startup.domain),
       emailBadge: emailBadge(founder.primaryEmail?.confidence),
       match,
       hasDraft: draftCount > 0,

@@ -2,9 +2,10 @@ import Link from "next/link";
 import { EmptyState } from "@/components/EmptyState";
 import { ExternalLink } from "@/components/ExternalLink";
 import { FlagBadges } from "@/components/FlagBadges";
-import { FounderBadge } from "@/components/FounderBadge";
+import { FounderSourceBadge } from "@/components/badges";
 import { Section } from "@/components/Section";
 import { StatusBadge } from "@/components/StatusBadge";
+import { founderSource } from "@/lib/founderSource";
 import type { StartupDetail } from "@/lib/startups/getStartup";
 
 export function StartupDetailView({ startup }: { startup: StartupDetail }) {
@@ -56,7 +57,7 @@ export function StartupDetailView({ startup }: { startup: StartupDetail }) {
                 <span>
                   <span className="font-medium">{f.name}</span>
                   <span className="text-muted-foreground">, {f.role}</span>{" "}
-                  <FounderBadge foundVia={f.foundVia} confidence={f.confidence} />
+                  <FounderSourceBadge source={founderSource(f, startup.domain)} />
                 </span>
                 <Link href={`/people/${f.id}`} className="underline decoration-border underline-offset-4 hover:decoration-foreground">
                   View profile

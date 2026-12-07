@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
-import { founderSourceLabel } from "@/lib/founderSource";
+import { founderSource } from "@/lib/founderSource";
 import {
   ANSWERED,
   AWAITING_REPLY,
@@ -127,6 +127,8 @@ export async function listOutreach(userId: string) {
           name: true,
           role: true,
           sourceUrls: true,
+          foundVia: true,
+          confidence: true,
           startup: { select: { name: true, domain: true } },
         },
       },
@@ -154,7 +156,7 @@ export async function listOutreach(userId: string) {
         name: row.founder.name,
         role: row.founder.role,
         startupName: row.founder.startup.name,
-        source: founderSourceLabel(row.founder, row.founder.startup.domain),
+        source: founderSource(row.founder, row.founder.startup.domain),
       },
       events: row.events.map((e) => ({ id: e.id, type: e.type, note: e.note, at: e.at.toISOString() })),
     };

@@ -1,15 +1,37 @@
 // Where a founder came from, shown as a small badge everywhere a founder appears,
 // so the user can see how much to trust each person.
 //
-// TODO after merge: use foundVia/confidence, show a "Likely" chip.
-// The engine branch adds Founder.foundVia (site | schema | search | news | wayback | accelerator | manual)
-// and Founder.confidence (confirmed | likely | manual). Once merged, map foundVia straight to a label
-// here instead of guessing from sourceUrls, and return a "Likely" chip when confidence is "likely".
-// Show Startup.companyEmail later the same way (one helper, used by every page).
+// The engine records this in Founder.foundVia (site | schema | search | news | wayback |
+// accelerator | manual) and Founder.confidence (confirmed | likely | manual). "Likely" means
+// only one source named this person, so the badge adds a "Likely" chip. The old guess from
+// sourceUrls is kept only for founders with no foundVia (older rows and the demo seed).
 
-export type FounderSourceLabel = "Company site" | "News" | "Search" | "Manual" | "Demo";
+export type FounderSourceLabel = "Company site" | "Site data" | "Search" | "News" | "Archive" | "Accelerator" | "Manual" | "Demo";
 
-// News sites the engine (or a person) may cite for a founder.
+export type FounderSource = { label: FounderSourceLabel; likely: boolean };
+
+type FounderSourceInput = { sourceUrls: string[]; foundVia: string | null; confidence: string | null };
+
+const FOUND_VIA_LABELS: Record<string, FounderSourceLabel> = {
+  site: "Company site",
+  schema: "Site data",
+  search: "Search",
+  news: "News",
+  wayback: "Archive",
+  accelerator: "Accelerator",
+  manual: "Manual",
+};
+
+export function founderSource(founder: FounderSourceInput, startupDomain?: string | null): FounderSource {
+  return { label: founderSourceLabel(founder, startupDomain), likely: founder.confidence === "likely" };
+}
+
+export function founderSourceLabel(founder: FounderSourceInput, startupDomain?: string | null): FounderSourceLabel {
+  const fromEngine = founder.foundVia ? FOUND_VIA_LABELS[founder.foundVia] : undefined;
+  return fromEngine ?? guessFromUrls(founder.sourceUrls, startupDomain);
+}
+
+// Fallback for founders with no foundVia: guess from the source links.
 const NEWS_HOSTS = [
   "economictimes.indiatimes.com",
   "inc42.com",
@@ -43,11 +65,7 @@ function hostIs(host: string, list: string[]): boolean {
   return list.some((h) => host === h || host.endsWith(`.${h}`));
 }
 
-export function founderSourceLabel(
-  founder: { sourceUrls: string[] },
-  startupDomain?: string | null,
-): FounderSourceLabel {
-  const urls = founder.sourceUrls;
+function guessFromUrls(urls: string[], startupDomain?: string | null): FounderSourceLabel {
   if (urls.includes("demo")) return "Demo";
 
   const hosts = urls.map(hostOf).filter((h): h is string => h !== null);
@@ -57,7 +75,6 @@ export function founderSourceLabel(
   if (domain && hosts.some((h) => h === domain || h.endsWith(`.${domain}`))) return "Company site";
   if (hosts.some((h) => hostIs(h, NEWS_HOSTS))) return "News";
   if (hosts.some((h) => hostIs(h, SEARCH_HOSTS))) return "Search";
-  // The engine only takes founders from the company's own pages, so an unknown host
-  // without a known startup domain is most likely the company site too.
+  // An unknown host without a known startup domain is most likely the company site.
   return domain ? "Search" : "Company site";
 }

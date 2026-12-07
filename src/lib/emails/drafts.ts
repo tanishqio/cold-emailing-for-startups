@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
-import { founderSourceLabel } from "@/lib/founderSource";
+import { founderSource } from "@/lib/founderSource";
 import type { GeneratedEmail, PreviousEmail } from "@/lib/emails/generate";
 import type { SharedFact } from "@/lib/matching/types";
 import { ensureOutreach } from "@/lib/outreach/outreach";
@@ -110,6 +110,8 @@ export async function listDraftFounders(userId: string) {
           name: true,
           role: true,
           sourceUrls: true,
+          foundVia: true,
+          confidence: true,
           startup: { select: { name: true, domain: true } },
           emails: { where: { isPrimary: true }, select: { address: true, confidence: true }, take: 1 },
           outreach: { where: { userId }, select: { status: true } },
@@ -130,7 +132,7 @@ export async function listDraftFounders(userId: string) {
     name: founder.name,
     role: founder.role,
     startupName: founder.startup.name,
-    source: founderSourceLabel(founder, founder.startup.domain),
+    source: founderSource(founder, founder.startup.domain),
     // Shown for reference only. Emails are only ever sent to TEST_RECIPIENT.
     email: founder.emails[0] ? { address: maskEmail(founder.emails[0].address), confidence: founder.emails[0].confidence } : null,
     outreachStatus: (founder.outreach[0]?.status ?? "not_contacted") as OutreachStatus,

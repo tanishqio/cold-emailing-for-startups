@@ -1,5 +1,5 @@
 import { BadgeCheck, Briefcase, CircleDashed, Code2, GraduationCap, Layers, MailX, MapPin, UserRound, type LucideIcon } from "lucide-react";
-import type { FounderSourceLabel } from "@/lib/founderSource";
+import type { FounderSource } from "@/lib/founderSource";
 import { displayTerm } from "@/lib/matching/display";
 import type { EmailBadge as EmailBadgeKind } from "@/lib/matching/getMatches";
 import type { MatchLabel, SharedFact } from "@/lib/matching/types";
@@ -9,10 +9,19 @@ import { cn } from "@/lib/utils";
 
 const PILL = "inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium";
 
-export function FounderSourceBadge({ source }: { source: FounderSourceLabel }) {
+// The one founder badge: where the engine found the person (Founder.foundVia), plus a
+// "Likely" chip when only one source named them (Founder.confidence = likely).
+export function FounderSourceBadge({ source }: { source: FounderSource }) {
   return (
-    <span className={cn(PILL, "border-border bg-background text-muted-foreground")} title="Where this person was found">
-      {source}
+    <span className="inline-flex items-center gap-1">
+      <span className={cn(PILL, "border-border bg-background text-muted-foreground")} title="Where this person was found">
+        {source.label}
+      </span>
+      {source.likely && (
+        <span className={cn(PILL, "border-amber-500/20 bg-amber-500/10 text-amber-300")} title="Only one source names this person as a founder">
+          Likely
+        </span>
+      )}
     </span>
   );
 }
