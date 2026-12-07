@@ -109,6 +109,8 @@ model Startup {
   country            String?       // e.g. "India", from the engine
   engineNote         String?       // flags like "no_website", "ambiguous_name", "not_india", "js_only_site"
   enrichedAt         DateTime?     // when the engine last enriched it
+  companyEmail       String?       // best generic inbox (founders@, hello@, contact@) when no founder email
+  companyEmailSource String?
   createdAt          DateTime      @default(now())
   founders           Founder[]
   domainChecks       DomainCheck[]
@@ -130,6 +132,8 @@ model Founder {
   xUrl         String?
   personalSite String?
   sourceUrls   String[]
+  foundVia     String?             // site | schema | search | news | wayback | accelerator | manual
+  confidence   String?             // confirmed | likely | manual
   education    FounderEducation[]
   experience   FounderExperience[]
   emails       EmailCandidate[]
