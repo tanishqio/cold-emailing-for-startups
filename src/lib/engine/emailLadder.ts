@@ -38,7 +38,7 @@ export type LadderResult = {
 };
 
 const EMAIL_RE = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
-const GENERIC_PREFERENCE = ["founders", "founder", "hello", "contact", "info"];
+const GENERIC_PREFERENCE = ["founders", "founder", "hello", "contact", "business", "info"];
 const CONFIRMED_FORMATS = 8; // unknown pattern: try all common formats for a confirmed founder
 const LIKELY_FORMATS = 3; // ... and only the top 3 for a likely one
 const MAX_QUOTED_SEARCHES_PER_RUN = 20;

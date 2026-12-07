@@ -98,7 +98,7 @@ Every candidate is saved (`EmailCandidate`: status, confidence, `isPrimary` on t
 one per founder) with its evidence (`EmailEvidence`: type, URL, snippet, raw SMTP reply).
 
 **Company inbox.** With no founder email, the best generic inbox goes to
-`Startup.companyEmail` (founders@ > founder@ > hello@ > contact@ > info@), only if it is
+`Startup.companyEmail` (founders@ > founder@ > hello@ > contact@ > business@ > info@), only if it is
 published on the site or SMTP-valid on a non-catch-all domain, with its source.
 
 ## What we learned while building it
