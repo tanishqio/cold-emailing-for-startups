@@ -52,13 +52,15 @@ export function TagInput({
       <input
         value={text}
         onChange={(e) => {
-          if (e.target.value.endsWith(",")) add(e.target.value);
+          // A comma anywhere (typed, autocompleted or from a mobile keyboard) adds the tag at once.
+          if (/[,;]/.test(e.target.value)) add(e.target.value);
           else setText(e.target.value);
         }}
         onKeyDown={(e) => {
-          if (e.key === "Enter") {
+          if (e.nativeEvent.isComposing) return;
+          if (e.key === "Enter" || e.key === ",") {
             e.preventDefault();
-            add(text);
+            if (text.trim()) add(text);
           } else if (e.key === "Backspace" && !text && tags.length) {
             onChange(tags.slice(0, -1));
           }
