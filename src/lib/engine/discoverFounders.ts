@@ -14,7 +14,7 @@ import {
   type Via,
 } from "@/lib/engine/founderClaims";
 import { OUTPUT_DIR } from "@/lib/engine/http";
-import { searchHits, usableForFounders, type SearchHit } from "@/lib/engine/serper";
+import { isOpenableSource, searchHits, usableForFounders, type SearchHit } from "@/lib/engine/serper";
 import { fetchWayback } from "@/lib/engine/wayback";
 
 // Stage 0: find founders for a startup with no confirmed founder, or fewer than 2.
@@ -88,7 +88,7 @@ export async function discoverFounders(s: StartupInput): Promise<DiscoveryReport
   if (await decide()) return finish(report, "confirmed after F2");
 
   // F3: trusted third-party pages from the same results, if robots.txt allows.
-  const trusted = hits.filter((h) => viaFor(h.host) && !isNeverFetch(h.host)).slice(0, MAX_TRUSTED_PAGES);
+  const trusted = hits.filter((h) => !h.approximate && viaFor(h.host) && !isNeverFetch(h.host)).slice(0, MAX_TRUSTED_PAGES);
   const pageSources: TextSource[] = [];
   for (const h of trusted) {
     const page = await fetchPage(h.link);
@@ -137,9 +137,11 @@ function confirm(claims: FounderClaim[], siteLocals: string[], siteText: string,
   for (const [key, list] of people) {
     const hosts = new Set(list.map((c) => c.sourceHost));
     const reasons: string[] = [];
-    if (hosts.size >= 2) reasons.push(`${hosts.size} independent sources (${[...hosts].join(", ")})`);
+    // Sources must include a page a person can open (not only Google redirect links).
+    const openable = list.some((c) => isOpenableSource(c.sourceUrl));
+    if (hosts.size >= 2 && openable) reasons.push(`${hosts.size} independent sources (${[...hosts].join(", ")})`);
     if (list.some((c) => c.via === "wayback")) reasons.push("named on an archived copy of the company's own page");
-    if (list.some((c) => c.sourceHost === domain || c.sourceHost.endsWith("." + domain))) reasons.push("named on the company's own site (a page 3A did not read)");
+    if (list.some((c) => (c.sourceHost === domain || c.sourceHost.endsWith("." + domain)) && isOpenableSource(c.sourceUrl))) reasons.push("named on the company's own site (a page 3A did not read)");
     if (siteText.includes(key)) reasons.push("name appears on the company's current site");
     const parts = nameParts(list[0].name);
     const email = parts && siteLocals.find((l) => patternOf(l, parts) !== null);
@@ -151,7 +153,7 @@ function confirm(claims: FounderClaim[], siteLocals: string[], siteText: string,
       foundVia: VIA_STRENGTH.find((v) => list.some((c) => c.via === v)) ?? "search",
       confidence: reasons.length ? "confirmed" : "likely",
       sourceUrls: [...new Set(list.map((c) => c.sourceUrl))],
-      reasons: reasons.length ? reasons : ["one source only"],
+      reasons: reasons.length ? reasons : [hosts.size >= 2 ? "no source that can be opened (Google hid the links)" : "one source only"],
     });
   }
   return founders

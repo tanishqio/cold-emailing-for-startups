@@ -119,9 +119,14 @@ published on the site or SMTP-valid on a non-catch-all domain, with its source.
   work. So the E2 query is unquoted (`justswish.in email contact`) and the E5 query is
   the bare address; a hit still has to contain the exact address to count.
 - **Some search results hide their real site.** Serper returns some results as
-  `google.com/goto?url=...` links. They are never fetched and never count as email
-  evidence. For founders, all of them together count as one source
-  (`hidden-source.search`), so two hidden results cannot confirm a founder alone.
+  `google.com/goto?url=...` links. When the result's displayed URL names the site
+  (`https://www.instagram.com > reel > ...`), that real URL is stored instead, rebuilt
+  from the breadcrumb and cut where Google shortened it with "...". Social posts often
+  show only "2 likes · 8 months ago", so those keep the redirect link and the shared
+  host `hidden-source.search`. These results are never fetched, never count as email
+  evidence, and cannot confirm a founder: confirmed needs at least one source a person
+  can open as-is, or the name on the company's own site. Otherwise the founder is
+  "likely".
 - **The "about our company" check costs recall.** A search result only counts if it
   names the domain, the MCA legal name, the city, or two words from the description.
   This stops name clashes (there are many "Swish" companies), but it also dropped the

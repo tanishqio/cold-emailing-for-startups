@@ -5,7 +5,7 @@ import { dnsCheck } from "@/lib/engine/dnsCheck";
 import { discoverFounders, MAX_FOUNDERS, type DiscoveryReport } from "@/lib/engine/discoverFounders";
 import { emailLadder, type LadderResult } from "@/lib/engine/emailLadder";
 import { OUTPUT_DIR } from "@/lib/engine/http";
-import { searchesUsed } from "@/lib/engine/serper";
+import { isGoogleRedirect, searchesUsed } from "@/lib/engine/serper";
 
 // Engine 3B for one startup: Stage 0 (find founders when the site named none),
 // then Stage 1 (the email ladder). Used by the CLI and the "Find emails" button.
@@ -124,9 +124,11 @@ async function saveFounders(startupId: string, discovery: DiscoveryReport) {
     const same = existing.find((e) => samePerson(e.name, f.name));
     if (same) {
       if (same.confidence === "likely") {
+        // Google redirect links are replaced by the real result URLs found this time.
+        const kept = same.sourceUrls.filter((u) => !isGoogleRedirect(u));
         await db.founder.update({
           where: { id: same.id },
-          data: { confidence: f.confidence, sourceUrls: [...new Set([...same.sourceUrls, ...f.sourceUrls])] },
+          data: { confidence: f.confidence, sourceUrls: [...new Set([...kept, ...f.sourceUrls])] },
         });
       }
       continue;
