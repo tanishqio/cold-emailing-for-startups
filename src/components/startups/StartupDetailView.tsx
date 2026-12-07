@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/EmptyState";
 import { ExternalLink } from "@/components/ExternalLink";
 import { FlagBadges } from "@/components/FlagBadges";
+import { FounderBadge } from "@/components/FounderBadge";
 import { Section } from "@/components/Section";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { StartupDetail } from "@/lib/startups/getStartup";
@@ -31,6 +32,9 @@ export function StartupDetailView({ startup }: { startup: StartupDetail }) {
         <Field label="Last enriched">{startup.enrichedAt ? new Date(startup.enrichedAt).toLocaleString() : null}</Field>
         <Field label="Mail provider (MX)">{startup.domainCheck?.provider}</Field>
         <Field label="MX hosts">{startup.domainCheck?.mxHosts.length ? startup.domainCheck.mxHosts.join(", ") : null}</Field>
+        <Field label="Company inbox">{startup.companyEmail ? `${startup.companyEmail} (${startup.companyEmailSource ?? "source unknown"})` : null}</Field>
+        <Field label="Email pattern">{startup.domainCheck?.pattern ? `${startup.domainCheck.pattern} (${startup.domainCheck.patternExamples} real address(es))` : null}</Field>
+        <Field label="Catch-all">{startup.domainCheck?.isCatchAll === null || startup.domainCheck?.isCatchAll === undefined ? null : startup.domainCheck.isCatchAll ? "yes (SMTP checks prove nothing)" : "no"}</Field>
         <Field label="Flags">{startup.flags.length ? <FlagBadges flags={startup.flags} /> : null}</Field>
       </Section>
 
@@ -51,7 +55,8 @@ export function StartupDetailView({ startup }: { startup: StartupDetail }) {
               <li key={f.id} className="flex items-center justify-between rounded bg-gray-50 px-3 py-2">
                 <span>
                   <span className="font-medium">{f.name}</span>
-                  <span className="text-gray-600">, {f.role}</span>
+                  <span className="text-gray-600">, {f.role}</span>{" "}
+                  <FounderBadge foundVia={f.foundVia} confidence={f.confidence} />
                 </span>
                 <Link href={`/founders/${f.id}`} className="text-blue-700 underline">
                   View profile

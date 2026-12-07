@@ -93,6 +93,8 @@ async function createFounder(tx: Tx, startupId: string, fact: FounderFact) {
       role: fact.role ?? "Founder",
       bio: fact.bio,
       sourceUrls: fact.sourceUrls,
+      foundVia: fact.from === "structured_data" ? "schema" : "site",
+      confidence: "confirmed",
       education: { create: fact.education.map((e) => educationRow(e)) },
       experience: { create: fact.pastCompanies.map((c) => ({ company: c, companyKey: companyKey(c) })) },
     },

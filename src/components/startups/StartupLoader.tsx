@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { EnrichButton } from "@/components/startups/EnrichButton";
+import { FindEmailsButton } from "@/components/startups/FindEmailsButton";
 import { StartupDetailView } from "@/components/startups/StartupDetailView";
 import type { StartupDetail } from "@/lib/startups/getStartup";
 import { useFetchJson } from "@/lib/useFetchJson";
@@ -28,7 +29,10 @@ export function StartupLoader() {
           {data.startup.name} was added. The engine is enriching it now; click Enrich to run it again.
         </p>
       )}
-      <EnrichButton startupId={data.startup.id} onDone={() => setVersion((v) => v + 1)} />
+      <div className="flex flex-wrap gap-4">
+        <EnrichButton startupId={data.startup.id} onDone={() => setVersion((v) => v + 1)} />
+        <FindEmailsButton startupId={data.startup.id} onDone={() => setVersion((v) => v + 1)} />
+      </div>
       <StartupDetailView startup={data.startup} />
     </>
   );

@@ -1,4 +1,5 @@
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
+import { FounderBadge } from "@/components/FounderBadge";
 import { EmptyState } from "@/components/EmptyState";
 import { ExternalLink } from "@/components/ExternalLink";
 import { Section } from "@/components/Section";
@@ -16,7 +17,7 @@ export function FounderProfile({ founder }: { founder: FounderDetail }) {
       <div>
         <h1 className="text-2xl font-semibold">{founder.name}</h1>
         <p className="text-gray-600">
-          {founder.role} at {founder.startup.name}
+          {founder.role} at {founder.startup.name} <FounderBadge foundVia={founder.foundVia} confidence={founder.confidence} />
         </p>
         {(founder.location || founder.hometown) && (
           <p className="text-gray-500">

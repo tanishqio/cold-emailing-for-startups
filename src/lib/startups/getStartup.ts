@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { PRIMARY_EMAIL_QUERY, primaryEmailOf } from "@/lib/startups/maskEmail";
+import { maskEmail, PRIMARY_EMAIL_QUERY, primaryEmailOf } from "@/lib/startups/maskEmail";
 import { engineFlags, startupStatus } from "@/lib/startups/status";
 
 export async function getStartup(id: string) {
@@ -37,10 +37,12 @@ export async function getStartup(id: string) {
     whyIWantToWorkHere: startup.whyIWantToWorkHere,
     hiring: startup.hiring,
     sourceUrls: startup.sourceUrls,
+    companyEmail: startup.companyEmail ? maskEmail(startup.companyEmail) : null,
+    companyEmailSource: startup.companyEmailSource,
     flags: engineFlags(startup.engineNote),
     enrichedAt: startup.enrichedAt?.toISOString() ?? null,
     domainCheck: check
-      ? { provider: check.provider, mxHosts: check.mxHosts, checkedAt: check.checkedAt.toISOString() }
+      ? { provider: check.provider, mxHosts: check.mxHosts, checkedAt: check.checkedAt.toISOString(), pattern: check.pattern, patternExamples: check.patternExamples, isCatchAll: check.isCatchAll }
       : null,
     status: startupStatus({
       domain: startup.domain,
