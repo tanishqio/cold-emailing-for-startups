@@ -3,79 +3,51 @@
 
 /* Radix sets data-state="open|closed"; the shadcn/ui components style them as data-open: and data-closed:. */
 @custom-variant data-open (&:where([data-state="open"]), &:where([data-open]:not([data-open="false"])));
-@custom-variant data-closed (&:where([data-state="closed"]), &:where([data-closed]:not([data-closed="false"])));
+/* No dark mode: dark: classes from shadcn/ui only apply under a .dark class, which nothing sets. */
 @custom-variant dark (&:is(.dark *));
+@custom-variant data-closed (&:where([data-state="closed"]), &:where([data-closed]:not([data-closed="false"])));
 
 /*
-  Landing page (light): black and white with one accent.
-  Page #FAFAFA, cards #FFFFFF, text #0A0A0A, muted text #737373, borders #E5E5E5.
+  One black-and-white theme for every page, taken from the landing page.
+  Page #FAFAFA, white cards with a 1px zinc-200 border, zinc-950 text, zinc-500 secondary text,
+  black primary buttons. Blue (#2563EB, --link) only for the brand dot, links and focus rings.
+  Green, amber and red are only for small status badges and errors.
 */
 :root {
   --radius: 0.75rem;
   --background: #fafafa;
-  --foreground: #0a0a0a;
+  --foreground: #09090b;
   --card: #ffffff;
-  --card-foreground: #0a0a0a;
+  --card-foreground: #09090b;
   --popover: #ffffff;
-  --popover-foreground: #0a0a0a;
-  --primary: #2563eb;
+  --popover-foreground: #09090b;
+  --primary: #09090b;
   --primary-foreground: #ffffff;
-  --secondary: #f5f5f5;
-  --secondary-foreground: #0a0a0a;
-  --muted: #f5f5f5;
-  --muted-foreground: #737373;
-  --accent: #f5f5f5;
-  --accent-foreground: #0a0a0a;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #09090b;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --accent: #f4f4f5;
+  --accent-foreground: #09090b;
   --destructive: #dc2626;
-  --border: #e5e5e5;
-  --input: #e5e5e5;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
   --ring: #2563eb;
-  --success: #16a34a;
-  --warning: #d97706;
+  --link: #2563eb;
+  --success: #15803d;
+  --warning: #b45309;
 }
 
-/*
-  App theme (every page except the landing page): the app shell puts .dark on <html>.
-  Near-black page, zinc-900 cards with a 1px zinc-800 border, zinc-100 / zinc-400 text.
-  Accent #2563EB; the blue-to-violet gradient (bg-brand) only for the primary CTA, active states and highlights.
-*/
-.dark {
-  color-scheme: dark;
-  --background: #09090b;
-  --foreground: #f4f4f5;
-  --card: #18181b;
-  --card-foreground: #f4f4f5;
-  --popover: #18181b;
-  --popover-foreground: #f4f4f5;
-  --primary: #2563eb;
-  --primary-foreground: #ffffff;
-  --secondary: #27272a;
-  --secondary-foreground: #f4f4f5;
-  --muted: #27272a;
-  --muted-foreground: #a1a1aa;
-  --accent: #27272a;
-  --accent-foreground: #f4f4f5;
-  --destructive: #f87171;
-  --border: #27272a;
-  --input: #3f3f46;
-  --ring: #3b82f6;
-  --success: #4ade80;
-  --warning: #fbbf24;
-}
-
+/* Kept as a name for "the primary action": solid black, no gradient. */
 @utility bg-brand {
-  background-image: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
-}
-
-@utility text-brand {
-  background-image: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
-  background-clip: text;
-  color: transparent;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
 }
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -94,33 +66,13 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-link: var(--link);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --animate-shimmer-slide: shimmer-slide var(--speed) ease-in-out infinite alternate;
-  --animate-spin-around: spin-around calc(var(--speed) * 2) infinite linear;
-  @keyframes shimmer-slide {
-  to {
-    transform: translate(calc(100cqw - 100%), 0);
-    }
-  }
-  @keyframes spin-around {
-  0% {
-    transform: translateZ(0) rotate(0);
-    }
-  15%, 35% {
-    transform: translateZ(0) rotate(90deg);
-    }
-  65%, 85% {
-    transform: translateZ(0) rotate(270deg);
-    }
-  100% {
-    transform: translateZ(0) rotate(360deg);
-    }
-  }
 }
 
 @layer base {

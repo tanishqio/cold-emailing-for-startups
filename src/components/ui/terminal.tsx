@@ -22,12 +22,12 @@ export function Terminal({ children, className, title }: { children: ReactNode; 
   }, [])
 
   return (
-    <div className={cn("overflow-hidden rounded-xl border border-border bg-[#0c0c0f] shadow-2xl shadow-black/40", className)}>
-      <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-        <span className="size-2.5 rounded-full bg-red-500/80" />
-        <span className="size-2.5 rounded-full bg-yellow-500/80" />
-        <span className="size-2.5 rounded-full bg-green-500/80" />
-        {title && <span className="ml-3 font-mono text-xs text-muted-foreground">{title}</span>}
+    <div className={cn("overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-900", className)}>
+      <div className="flex items-center gap-2 border-b border-zinc-200 bg-white px-4 py-3">
+        <span className="size-2.5 rounded-full bg-zinc-300" />
+        <span className="size-2.5 rounded-full bg-zinc-300" />
+        <span className="size-2.5 rounded-full bg-zinc-300" />
+        {title && <span className="ml-3 font-mono text-xs text-zinc-500">{title}</span>}
       </div>
       <div ref={bodyRef} className="max-h-[420px] min-h-[320px] overflow-y-auto p-4 font-mono text-[13px] leading-6">
         {children}

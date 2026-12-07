@@ -12,7 +12,7 @@ export function StartupDetailView({ startup }: { startup: StartupDetail }) {
   return (
     <div className="space-y-4 text-sm">
       <div className="flex items-center gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">{startup.name}</h1>
+        <h1 className="font-heading text-3xl font-semibold tracking-[-0.04em]">{startup.name}</h1>
         <StatusBadge status={startup.status} />
         <FlagBadges flags={startup.flags} />
       </div>

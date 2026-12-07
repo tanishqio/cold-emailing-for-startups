@@ -43,7 +43,7 @@ export function TagInput({
             type="button"
             onClick={() => onChange(tags.filter((t) => t !== tag))}
             aria-label={`Remove ${tag}`}
-            className="rounded p-0.5 text-muted-foreground hover:bg-white/10 hover:text-foreground"
+            className="rounded p-0.5 text-muted-foreground hover:bg-zinc-100 hover:text-foreground"
           >
             <X className="size-3" />
           </button>

@@ -18,7 +18,7 @@ export function FounderSourceBadge({ source }: { source: FounderSource }) {
         {source.label}
       </span>
       {source.likely && (
-        <span className={cn(PILL, "border-amber-500/20 bg-amber-500/10 text-amber-300")} title="Only one source names this person as a founder">
+        <span className={cn(PILL, "border-amber-200 bg-amber-50 text-amber-700")} title="Only one source names this person as a founder">
           Likely
         </span>
       )}
@@ -27,8 +27,8 @@ export function FounderSourceBadge({ source }: { source: FounderSource }) {
 }
 
 const EMAIL_STYLES: Record<EmailBadgeKind, { className: string; Icon: LucideIcon; title: string }> = {
-  verified: { className: "border-green-500/20 bg-green-500/10 text-green-400", Icon: BadgeCheck, title: "Published, or the mail server confirmed it" },
-  probable: { className: "border-amber-500/20 bg-amber-500/10 text-amber-300", Icon: CircleDashed, title: "Likely right, not fully proven" },
+  verified: { className: "border-green-200 bg-green-50 text-green-700", Icon: BadgeCheck, title: "Published, or the mail server confirmed it" },
+  probable: { className: "border-amber-200 bg-amber-50 text-amber-700", Icon: CircleDashed, title: "Likely right, not fully proven" },
   guess: { className: "border-border bg-muted text-muted-foreground", Icon: HelpCircle, title: "Built from the company's email pattern, not checked" },
   company: { className: "border-border bg-background text-foreground", Icon: Inbox, title: "The company's shared inbox, not the founder's own address" },
   none: { className: "border-border bg-muted text-muted-foreground", Icon: MailX, title: "No email found yet" },

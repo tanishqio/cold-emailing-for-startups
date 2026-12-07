@@ -72,7 +72,7 @@ export function EducationSection({
                   <TextInput value={e.grade} onChange={(v) => update(i, { grade: v })} placeholder="e.g. CGPA 8.7/10 or 87%" />
                 </Field>
                 <div className="flex items-end justify-end">
-                  <Button variant="ghost" size="sm" onClick={() => set(draft.filter((_, j) => j !== i))} className="text-muted-foreground hover:text-red-400">
+                  <Button variant="ghost" size="sm" onClick={() => set(draft.filter((_, j) => j !== i))} className="text-muted-foreground hover:text-red-600">
                     <Trash2 className="size-3.5" /> Remove
                   </Button>
                 </div>

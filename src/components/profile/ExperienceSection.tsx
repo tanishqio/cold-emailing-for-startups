@@ -56,7 +56,7 @@ function ExperienceTable({ value, onAdd }: { value: ExperienceForm[]; onAdd: () 
               <Fragment key={i}>
                 <TableRow
                   onClick={() => toggle(i)}
-                  className={cn("cursor-pointer align-top hover:bg-white/[0.03]", expanded && "border-b-0 bg-white/[0.02]")}
+                  className={cn("cursor-pointer align-top hover:bg-zinc-50", expanded && "border-b-0 bg-zinc-50")}
                   aria-expanded={expanded}
                 >
                   <TableCell className="pl-6 font-medium whitespace-normal">
@@ -79,7 +79,7 @@ function ExperienceTable({ value, onAdd }: { value: ExperienceForm[]; onAdd: () 
                 <AnimatePresence initial={false}>
                   {expanded && (
                     <TableRow className="hover:bg-transparent">
-                      <TableCell colSpan={5} className="bg-white/[0.02] px-6 pt-0 pb-5 whitespace-normal">
+                      <TableCell colSpan={5} className="bg-zinc-50 px-6 pt-0 pb-5 whitespace-normal">
                         <motion.ol
                           initial={{ opacity: 0, y: -4 }}
                           animate={{ opacity: 1, y: 0 }}
@@ -151,7 +151,7 @@ function RoleEditor({ role, onChange, onRemove }: { role: ExperienceForm; onChan
               <TextArea value={b} onChange={(v) => setBullet(j, v)} rows={2} />
               <TextInput value={role.bulletSummaries[j] ?? null} onChange={(v) => setSummary(j, v)} placeholder="One-line summary" className="h-8 text-xs" />
             </div>
-            <Button variant="ghost" size="icon-sm" onClick={() => removeBullet(j)} aria-label="Remove bullet" className="text-muted-foreground hover:text-red-400">
+            <Button variant="ghost" size="icon-sm" onClick={() => removeBullet(j)} aria-label="Remove bullet" className="text-muted-foreground hover:text-red-600">
               <X />
             </Button>
           </div>
@@ -160,7 +160,7 @@ function RoleEditor({ role, onChange, onRemove }: { role: ExperienceForm; onChan
           <Button variant="outline" size="sm" onClick={() => onChange({ ...role, bullets: [...role.bullets, ""], bulletSummaries: [...role.bulletSummaries, ""] })}>
             <Plus /> Add bullet
           </Button>
-          <Button variant="ghost" size="sm" onClick={onRemove} className="text-muted-foreground hover:text-red-400">
+          <Button variant="ghost" size="sm" onClick={onRemove} className="text-muted-foreground hover:text-red-600">
             <Trash2 className="size-3.5" /> Remove role
           </Button>
         </div>

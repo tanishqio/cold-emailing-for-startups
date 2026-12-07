@@ -94,7 +94,7 @@ export function EmailsWorkspace() {
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         <aside className="space-y-1 self-start rounded-xl border border-border bg-card p-2">
           {founder && !listed && (
-            <FounderButton active name={founder.name} startup={founder.startupName} onClick={() => undefined} badge={<span className="text-xs text-primary">new</span>} />
+            <FounderButton active name={founder.name} startup={founder.startupName} onClick={() => undefined} badge={<span className="text-xs font-medium text-foreground">new</span>} />
           )}
           {data.founders.map((f) => (
             <FounderButton
@@ -136,7 +136,7 @@ function FounderButton(props: { active: boolean; name: string; startup: string; 
       onClick={props.onClick}
       className={cn(
         "flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left transition-colors",
-        props.active ? "bg-white/[0.06] shadow-[0_0_0_1px_var(--border)]" : "hover:bg-white/[0.03]",
+        props.active ? "bg-white shadow-[0_0_0_1px_var(--border)]" : "hover:bg-zinc-50",
       )}
     >
       <span className="min-w-0">

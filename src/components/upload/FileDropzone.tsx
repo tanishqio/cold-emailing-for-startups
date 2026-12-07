@@ -62,7 +62,7 @@ export function FileDropzone({ file, onChange }: { file: File | null; onChange: 
         }}
         className={cn(
           "flex min-h-52 cursor-pointer flex-col items-center justify-center gap-4 rounded-xl border border-dashed p-8 text-center transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-          dragging ? "border-primary bg-primary/5" : "border-zinc-700 hover:border-zinc-500 hover:bg-white/[0.02]",
+          dragging ? "border-foreground bg-zinc-50" : "border-zinc-300 hover:border-zinc-400 hover:bg-zinc-50",
         )}
       >
         <div className="flex size-11 items-center justify-center rounded-full border border-border bg-card">

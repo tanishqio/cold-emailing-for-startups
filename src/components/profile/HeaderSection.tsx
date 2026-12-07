@@ -27,7 +27,7 @@ export function HeaderSection({ value, onSave, onEditingChange }: { value: Heade
       view={(edit) => (
         <div className="space-y-3">
           {value.fullName ? (
-            <p className="text-3xl font-semibold tracking-tight">{value.fullName}</p>
+            <p className="font-heading text-3xl font-semibold tracking-[-0.04em]">{value.fullName}</p>
           ) : (
             <NotFound label="Name" onAdd={edit} />
           )}

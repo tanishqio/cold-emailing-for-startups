@@ -52,7 +52,7 @@ export function FounderView() {
             <FounderSourceBadge source={data.source} />
             <EmailBadge badge={data.email.badge} />
           </div>
-          <h2 className="text-4xl font-semibold tracking-tight">{founder.name}</h2>
+          <h2 className="font-heading text-4xl font-semibold tracking-[-0.04em]">{founder.name}</h2>
           <p className="text-muted-foreground">
             {founder.role} at{" "}
             <Link href={`/startups/${s.id}`} className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">

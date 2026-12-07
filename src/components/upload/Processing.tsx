@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { Terminal, TypingLine } from "@/components/ui/terminal";
-import { TextShimmer } from "@/components/ui/text-shimmer";
 import type { ExtractEvent } from "@/lib/cv/extract";
 import { getPendingCv } from "@/lib/cv/pendingUpload";
 import { cn } from "@/lib/utils";
@@ -177,7 +176,7 @@ export function Processing() {
   if (status === "nofile") {
     return (
       <div className="mx-auto max-w-[560px] space-y-4 pt-16 text-center">
-        <h2 className="text-3xl font-semibold tracking-tight">No CV selected</h2>
+        <h2 className="font-heading text-3xl font-semibold tracking-[-0.04em]">No CV selected</h2>
         <p className="text-sm text-muted-foreground">The page was reloaded, so the file is gone. Pick it again to continue.</p>
         <Button asChild className="bg-brand text-white">
           <Link href="/upload">Upload your CV</Link>
@@ -193,15 +192,13 @@ export function Processing() {
     <div className="mx-auto max-w-[880px] space-y-8 pt-4">
       <BlurFade className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
-          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Reading your CV</h2>
+          <h2 className="font-heading text-4xl font-semibold tracking-[-0.04em] md:text-5xl">Reading your CV</h2>
           {status === "running" && current ? (
-            <TextShimmer className="text-sm" duration={1.4}>
-              {`${current.active}...`}
-            </TextShimmer>
+            <p className="animate-pulse text-sm text-muted-foreground">{`${current.active}...`}</p>
           ) : status === "done" ? (
-            <p className="text-sm text-green-400">Done. Opening your profile...</p>
+            <p className="text-sm text-green-700">Done. Opening your profile...</p>
           ) : (
-            <p className="text-sm text-red-400">Stopped at: {STEPS.find((s) => s.id === failedStep)?.label ?? "upload"}</p>
+            <p className="text-sm text-red-700">Stopped at: {STEPS.find((s) => s.id === failedStep)?.label ?? "upload"}</p>
           )}
         </div>
         <span className="font-mono text-sm text-muted-foreground tabular-nums">{elapsed.toFixed(1)} s</span>
@@ -219,17 +216,17 @@ export function Processing() {
                   key={step.id}
                   className={cn(
                     "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
-                    active && "bg-white/[0.04]",
-                    done ? "text-foreground" : failed ? "text-red-400" : active ? "text-foreground" : "text-muted-foreground/70",
+                    active && "bg-zinc-100",
+                    done ? "text-foreground" : failed ? "text-red-700" : active ? "text-foreground" : "text-muted-foreground/70",
                   )}
                 >
                   <span
                     className={cn(
                       "flex size-5 shrink-0 items-center justify-center rounded-full border",
                       done && "bg-brand border-transparent text-white",
-                      failed && "border-red-500/40 bg-red-500/10",
+                      failed && "border-red-300 bg-red-50",
                       active && "border-primary",
-                      !done && !failed && !active && "border-zinc-700",
+                      !done && !failed && !active && "border-zinc-300",
                     )}
                   >
                     {done ? <Check className="size-3" strokeWidth={3} /> : failed ? <X className="size-3" /> : active ? <Circle className="size-2 animate-pulse fill-primary text-primary" /> : null}
@@ -252,12 +249,12 @@ export function Processing() {
                 text={line.text}
                 className={cn(
                   line.tone === "muted" && "text-muted-foreground",
-                  line.tone === "success" && "text-green-400",
-                  line.tone === "error" && "text-red-400",
+                  line.tone === "success" && "text-green-700",
+                  line.tone === "error" && "text-red-700",
                 )}
               />
             ))}
-            {status === "running" && <span className="inline-block h-4 w-2 animate-pulse bg-zinc-400 align-middle" aria-hidden />}
+            {status === "running" && <span className="inline-block h-4 w-2 animate-pulse bg-zinc-900 align-middle" aria-hidden />}
           </Terminal>
 
           {status === "error" && (

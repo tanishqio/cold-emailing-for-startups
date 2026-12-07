@@ -76,18 +76,12 @@ export function SuccessCheck({ title, subtitle }: { title: string; subtitle: str
   return (
     <div className="flex flex-col items-center gap-5 py-10 text-center">
       <svg viewBox="0 0 52 52" className="size-20" aria-hidden>
-        <defs>
-          <linearGradient id="check-gradient" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#2563eb" />
-            <stop offset="100%" stopColor="#7c3aed" />
-          </linearGradient>
-        </defs>
         <motion.circle
           cx="26"
           cy="26"
           r="24"
           fill="none"
-          stroke="url(#check-gradient)"
+          stroke="#09090b"
           strokeWidth="2.5"
           initial={{ pathLength: 0 }}
           animate={{ pathLength: 1 }}
@@ -96,7 +90,7 @@ export function SuccessCheck({ title, subtitle }: { title: string; subtitle: str
         <motion.path
           d="M15 27 l7 7 l15 -16"
           fill="none"
-          stroke="#f4f4f5"
+          stroke="#09090b"
           strokeWidth="3"
           strokeLinecap="round"
           strokeLinejoin="round"

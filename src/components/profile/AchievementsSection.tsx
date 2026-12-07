@@ -98,7 +98,7 @@ export function AchievementsSection({
                   <TextArea value={a.text} onChange={(v) => update(i, { text: v ?? "" })} />
                 </Field>
                 <div className="flex justify-end sm:col-span-2">
-                  <Button variant="ghost" size="sm" onClick={() => set(draft.filter((_, j) => j !== i))} className="text-muted-foreground hover:text-red-400">
+                  <Button variant="ghost" size="sm" onClick={() => set(draft.filter((_, j) => j !== i))} className="text-muted-foreground hover:text-red-600">
                     <Trash2 className="size-3.5" /> Remove
                   </Button>
                 </div>

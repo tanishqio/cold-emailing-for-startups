@@ -89,7 +89,7 @@ export function QuestionFlow({
             <span>{atEnd ? "All set" : `Question ${index + 1} of ${total}`}</span>
             <span>Quick questions</span>
           </div>
-          <div className="h-1 overflow-hidden rounded-full bg-zinc-800">
+          <div className="h-1 overflow-hidden rounded-full bg-zinc-200">
             <motion.div
               className="bg-brand h-full rounded-full"
               animate={{ width: `${(Math.min(index + (atEnd ? 0 : 1), total) / total) * 100}%` }}

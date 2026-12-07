@@ -8,7 +8,6 @@ import { DemoNote } from "@/components/DemoNote";
 import { EmailBadge, FactChip, FounderSourceBadge } from "@/components/badges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { TextShimmer } from "@/components/ui/text-shimmer";
 import { Textarea } from "@/components/ui/textarea";
 import { DEMO_MODE } from "@/lib/demoMode";
 import type { ShownEmail } from "@/lib/emailLabel";
@@ -226,7 +225,7 @@ export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, te
               )}
             >
               {DRAFT_KIND_LABELS[k]}
-              {exists && <span className="ml-1.5 inline-block size-1.5 rounded-full bg-primary align-middle" aria-label="has a draft" />}
+              {exists && <span className="ml-1.5 inline-block size-1.5 rounded-full bg-foreground align-middle" aria-label="has a draft" />}
             </button>
           );
         })}
@@ -247,9 +246,7 @@ export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, te
       ) : (
         <div className="space-y-4 rounded-xl border border-border bg-card p-6">
           {streaming && (
-            <TextShimmer className="text-sm" duration={1.4}>
-              Writing from what you have in common...
-            </TextShimmer>
+            <p className="animate-pulse text-sm text-muted-foreground">Writing from what you have in common...</p>
           )}
           <label className="block space-y-1.5">
             <span className="text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">Subject</span>

@@ -46,7 +46,7 @@ export function EditableCard<T>({
   }
 
   return (
-    <section className={cn("rounded-2xl border bg-card/80 backdrop-blur transition-colors", editing ? "border-primary/40" : "border-border")}>
+    <section className={cn("rounded-2xl border bg-card transition-colors", editing ? "border-zinc-400" : "border-border")}>
       <header className="flex items-center justify-between gap-3 border-b border-border px-6 py-4">
         <h3 className="text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">{title}</h3>
         {editing ? (
@@ -79,7 +79,7 @@ export function NotFound({ label, onAdd, className }: { label: string; onAdd: ()
       type="button"
       onClick={onAdd}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-lg border border-dashed border-zinc-700 px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-zinc-500 hover:text-foreground",
+        "inline-flex items-center gap-1.5 rounded-lg border border-dashed border-zinc-300 px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-zinc-400 hover:text-foreground",
         className,
       )}
     >

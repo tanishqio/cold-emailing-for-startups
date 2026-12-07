@@ -53,7 +53,7 @@ export function BreakdownTable({ match }: { match: MatchItem }) {
       <tbody>
         {rows.map((row) => (
           <tr key={row.label} className="border-b border-border last:border-0">
-            <td className={cn("w-16 py-3 pr-3 font-semibold tabular-nums", row.points > 0 ? "text-primary" : "text-muted-foreground")}>
+            <td className={cn("w-16 py-3 pr-3 font-mono font-semibold tabular-nums", row.points > 0 ? "text-primary" : "text-muted-foreground")}>
               +{row.points}
             </td>
             <td className="py-3 pr-3">
@@ -64,7 +64,7 @@ export function BreakdownTable({ match }: { match: MatchItem }) {
           </tr>
         ))}
         <tr>
-          <td className="pt-4 pr-3 text-lg font-semibold text-primary tabular-nums">{match.score}</td>
+          <td className="pt-4 pr-3 font-mono text-lg font-semibold text-primary tabular-nums">{match.score}</td>
           <td className="pt-4 font-medium">Total</td>
           <td className="pt-4 text-right text-xs text-muted-foreground">of 100</td>
         </tr>

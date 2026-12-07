@@ -16,7 +16,7 @@ export function ScoreBar({ score, className, delay = 0 }: { score: number; class
           transition={{ duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] }}
         />
       </div>
-      <span className="w-8 text-right text-sm font-semibold text-primary tabular-nums">
+      <span className="w-8 text-right font-mono text-sm font-semibold text-primary tabular-nums">
         <NumberTicker value={score} delay={delay} className="tracking-normal text-primary" />
       </span>
     </div>

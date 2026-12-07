@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 export function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2 text-base font-semibold tracking-tight">
-      <span className="inline-block size-2.5 rounded-full bg-primary" aria-hidden />
+      <span className="inline-block size-2.5 rounded-full bg-link" aria-hidden />
       Proofr
     </Link>
   );
@@ -28,10 +28,10 @@ function ActivePill({ href, layoutId }: { href: string; layoutId: string }) {
       data-active
       layoutId={layoutId}
       transition={{ type: "spring", stiffness: 500, damping: 40 }}
-      className="absolute inset-0 -z-10 rounded-lg bg-white/[0.06] ring-1 ring-white/10"
+      className="absolute inset-0 -z-10 rounded-lg bg-white shadow-sm ring-1 ring-zinc-200"
       aria-hidden
     >
-      <span className="bg-brand absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-full" />
+      <span className="absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-full bg-foreground" />
     </motion.span>
   );
 }
@@ -75,7 +75,7 @@ export function SidebarNav({ onNavigate, pillId = "nav-pill" }: { onNavigate?: (
 
 export function Sidebar() {
   return (
-    <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col gap-8 border-r border-border bg-background/60 px-3 py-6 backdrop-blur md:flex">
+    <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col gap-8 border-r border-border bg-background px-3 py-6 md:flex">
       <div className="px-3">
         <Logo />
       </div>

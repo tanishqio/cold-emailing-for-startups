@@ -27,7 +27,7 @@ export function StartupTable({ startups }: { startups: StartupListItem[] }) {
           </thead>
           <tbody>
             {startups.map((s) => (
-              <tr key={s.id} className="border-b border-border last:border-0 hover:bg-white/[0.03]">
+              <tr key={s.id} className="border-b border-border last:border-0 hover:bg-zinc-50">
                 <td className="px-4 py-3">
                   <Link href={`/startups/${s.id}`} className="font-medium hover:underline">
                     {s.name}

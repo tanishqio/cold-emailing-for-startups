@@ -88,7 +88,7 @@ export function PaperPlaneFly({ flightKey }: { flightKey: number }) {
       {flightKey > 0 && (
         <motion.span
           key={flightKey}
-          className="pointer-events-none absolute -top-2 left-1/2 z-20 text-primary"
+          className="pointer-events-none absolute -top-2 left-1/2 z-20 text-foreground"
           initial={{ x: 0, y: 0, opacity: 1, rotate: 0, scale: 1 }}
           animate={{ x: 180, y: -140, opacity: 0, rotate: -12, scale: 0.7 }}
           transition={{ duration: 1.1, ease: [0.3, 0.7, 0.4, 1] }}

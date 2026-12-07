@@ -17,7 +17,7 @@ export function Pill({ selected, onClick, children }: { selected: boolean; onCli
       onClick={onClick}
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
-        selected ? "bg-brand border-transparent text-white" : "border-border bg-background/60 text-foreground/90 hover:border-zinc-500",
+        selected ? "bg-brand border-transparent text-white" : "border-border bg-white text-foreground/90 hover:border-zinc-400",
       )}
     >
       {selected && <Check className="size-3.5" />}
@@ -120,7 +120,7 @@ export function CityChoice({ value, onChange }: { value: string | null; onChange
           role="switch"
           aria-checked={remote}
           onClick={() => pick(city, !remote)}
-          className={cn("relative h-5 w-9 rounded-full transition-colors", remote ? "bg-brand" : "bg-zinc-700")}
+          className={cn("relative h-5 w-9 rounded-full transition-colors", remote ? "bg-brand" : "bg-zinc-300")}
         >
           <span className={cn("absolute top-0.5 left-0.5 size-4 rounded-full bg-white transition-transform", remote && "translate-x-4")} />
         </button>

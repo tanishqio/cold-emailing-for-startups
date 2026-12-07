@@ -105,7 +105,7 @@ export function TrackerBoard() {
                     <span className="text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">{OUTREACH_LABELS[status]}</span>
                     <span className="text-xs text-muted-foreground tabular-nums">{cards.length}</span>
                   </div>
-                  <div className="flex min-h-24 flex-col gap-3 rounded-xl bg-white/[0.02] p-2 ring-1 ring-white/5">
+                  <div className="flex min-h-24 flex-col gap-3 rounded-xl bg-zinc-50 p-2 ring-1 ring-zinc-200">
                     {cards.map((item) => (
                       <OutreachCard key={item.id} item={item} onOpen={() => setOpenId(item.id)} onStatus={(s) => changeStatus(item, s)} />
                     ))}
@@ -165,8 +165,8 @@ function StatCard({ label, value, suffix, warn }: { label: string; value: number
   return (
     <div className="rounded-xl border border-border bg-card p-5">
       <p className="text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">{label}</p>
-      <p className={cn("mt-2 text-3xl font-semibold tracking-tight tabular-nums", warn && "text-amber-300")}>
-        <NumberTicker value={value} className={cn("tracking-tight", warn ? "text-amber-300" : "text-foreground")} />
+      <p className={cn("mt-2 text-3xl font-semibold tracking-tight tabular-nums", warn && "text-amber-700")}>
+        <NumberTicker value={value} className={cn("tracking-tight", warn ? "text-amber-700" : "text-foreground")} />
         {suffix}
       </p>
     </div>
@@ -177,7 +177,7 @@ function OutreachCard({ item, onOpen, onStatus }: { item: OutreachItem; onOpen: 
   const answered = (ANSWERED as string[]).includes(item.status) || item.status === "closed";
   const lastEvent = item.events[0];
   return (
-    <div className="space-y-3 rounded-lg border border-border bg-card p-3 transition-shadow hover:shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)] hover:border-white/15">
+    <div className="space-y-3 rounded-lg border border-border bg-card p-3 transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-16px_rgba(0,0,0,0.18)] hover:border-zinc-300">
       <button type="button" onClick={onOpen} className="block w-full text-left">
         <span className="block text-sm font-medium hover:underline">{item.founder.name}</span>
         <span className="block text-xs text-muted-foreground">{item.founder.startupName}</span>
@@ -190,7 +190,7 @@ function OutreachCard({ item, onOpen, onStatus }: { item: OutreachItem; onOpen: 
           </p>
         )}
         {item.nextFollowUpAt && !answered && (
-          <p className={cn("flex items-center gap-1", item.followUpDue && "font-medium text-red-400")}>
+          <p className={cn("flex items-center gap-1", item.followUpDue && "font-medium text-red-700")}>
             <CalendarClock className="size-3" /> Follow-up {item.followUpDue ? "due" : "on"} {shortDate(item.nextFollowUpAt)}
           </p>
         )}
