@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PaperPlaneGlobe } from "@/components/aceternity/PaperPlane";
+import { MadeBy } from "@/components/landing/MadeBy";
 import { Logo } from "@/components/shell/Sidebar";
 import { Button } from "@/components/ui/button";
 
@@ -82,10 +83,11 @@ export function Landing({ startupCount }: { startupCount: ReactNode }) {
             Open-source models running locally. No API keys. Test sends only: founders are never emailed by this tool.
           </p>
           <Button asChild variant="outline" className="rounded-full">
-            <Link href="/background">Start with your CV</Link>
+            <Link href="/upload">Start with your CV</Link>
           </Button>
         </div>
         <p className="pt-6 text-[clamp(5rem,22vw,20rem)] leading-[0.8] font-semibold tracking-[-0.06em] select-none">Proofr</p>
+        <MadeBy />
       </footer>
     </div>
   );
