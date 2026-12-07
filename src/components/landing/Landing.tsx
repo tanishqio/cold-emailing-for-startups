@@ -41,7 +41,7 @@ export function Landing({ startupCount }: { startupCount: ReactNode }) {
             </p>
             <div className="animate-in fade-in slide-in-from-bottom-3 flex flex-wrap items-center gap-4 delay-200 duration-500 fill-mode-both">
               <Button asChild size="lg" className="h-12 rounded-full bg-foreground px-6 text-base hover:bg-foreground/85">
-                <Link href="/background">
+                <Link href="/upload">
                   Upload your CV <ArrowRight />
                 </Link>
               </Button>
