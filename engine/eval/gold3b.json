@@ -1,0 +1,56 @@
+{
+  "_readme": "Hand-checked founders for the 10 startups in the 3B test (checked 2026-12-07 by opening public sources). Names only, no email addresses. 'unsure' names are left out of scoring until confirmed. Please confirm these values.",
+  "startups": [
+    {
+      "name": "Impacto Digifin",
+      "founders": ["Nageswara Rao Korlepara"],
+      "note": "republicworld.com feature and hrmoutlook.com byline: Founder and CEO"
+    },
+    {
+      "name": "WaterScience",
+      "founders": ["Sudeep Nadukkandy", "Pavithra Rao", "Mohammed Iqbal"],
+      "note": "waterscience.in/pages/team (Sudeep), entrackr.com and indianstartupnews.com funding news (all three)"
+    },
+    {
+      "name": "DataTroops",
+      "founders": [],
+      "unsure": ["Jashan Goyal"],
+      "note": "Engine found him only through a hidden Google result titled 'Founder at DataTroops'. I could not find an open page that confirms it."
+    },
+    {
+      "name": "Infergent Labs",
+      "founders": [],
+      "note": "No founder named on infergent.com or in news I could find."
+    },
+    {
+      "name": "Alchemyst AI",
+      "founders": ["Uttaran Nayak", "Anuran Roy"],
+      "note": "economictimes.com and indianstartupnews.com pre-seed news: founded in 2023 by both"
+    },
+    {
+      "name": "Plug and Play Agents",
+      "founders": [],
+      "note": "No founder found; searches return the unrelated Plug and Play Tech Center."
+    },
+    {
+      "name": "FynoLabs",
+      "founders": ["Prashant Kumar Singh"],
+      "note": "github.com/prashant-software-developer bio: Founder of FynoLabs"
+    },
+    {
+      "name": "Dxora",
+      "founders": ["Chirag Bavaria"],
+      "note": "dxora.com JSON-LD Organization.founder (jobTitle CTO)"
+    },
+    {
+      "name": "Qneuro",
+      "founders": ["Dhiraj Jeyanandarajan"],
+      "note": "gamedeveloper.com author bio and roadtovr.com: founder of Qneuro (US company, Irvine CA)"
+    },
+    {
+      "name": "Swish",
+      "founders": ["Aniket Shah", "Ujjwal Sukheja", "Saran S"],
+      "note": "timesofindia.indiatimes.com and indianstartupnews.com funding news: founded by all three"
+    }
+  ]
+}

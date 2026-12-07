@@ -13,7 +13,9 @@
     "db:seed": "prisma db seed --",
     "db:dev-founder": "tsx engine/devSeedFounder.ts",
     "engine:3a": "tsx --env-file=.env engine/run3a.ts",
-    "engine:eval": "tsx --env-file=.env engine/eval3a.ts"
+    "engine:eval": "tsx --env-file=.env engine/eval3a.ts",
+    "engine:3b": "tsx --env-file=.env engine/run3b.ts",
+    "engine:eval3b": "tsx --env-file=.env engine/eval3b.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
