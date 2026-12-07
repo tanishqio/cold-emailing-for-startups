@@ -11,6 +11,7 @@ import { EducationSection } from "@/components/profile/EducationSection";
 import { ExperienceSection } from "@/components/profile/ExperienceSection";
 import { HeaderSection } from "@/components/profile/HeaderSection";
 import { PreferencesSection } from "@/components/profile/PreferencesSection";
+import { QuestionFlow, type Answers } from "@/components/profile/QuestionFlow";
 import { SkillsSection } from "@/components/profile/SkillsSection";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { Button } from "@/components/ui/button";
@@ -47,6 +48,8 @@ export function ProfileView() {
   const [verifiedAt, setVerifiedAt] = useState<string | null>(null);
   const [editing, setEditing] = useState(0); // cards in edit mode
   const [confirming, setConfirming] = useState(false);
+  // After "Everything looks right": the quick questions, one card at a time.
+  const [stage, setStage] = useState<"review" | "questions">("review");
 
   useEffect(() => {
     fetch("/api/profile")
@@ -77,10 +80,15 @@ export function ProfileView() {
 
   const onEditingChange = (on: boolean) => setEditing((n) => Math.max(0, n + (on ? 1 : -1)));
 
-  async function confirm() {
+  function startQuestions() {
+    setStage("questions");
+    window.scrollTo({ top: 0 });
+  }
+
+  async function finalize(answers: Answers) {
     if (!profile) return;
     setConfirming(true);
-    const saved = await postProfile(profile, true);
+    const saved = await postProfile({ ...profile, ...answers }, true);
     setConfirming(false);
     if (saved) router.push("/people");
   }
@@ -93,6 +101,10 @@ export function ProfileView() {
         <Skeleton className="h-56 w-full rounded-2xl" />
       </div>
     );
+  }
+
+  if (stage === "questions") {
+    return <QuestionFlow profile={profile} onBack={() => setStage("review")} onFinish={finalize} />;
   }
 
   const sections = [
@@ -145,7 +157,7 @@ export function ProfileView() {
                 <Button asChild variant="ghost">
                   <Link href="/upload">Upload a different CV</Link>
                 </Button>
-                <Button onClick={confirm} disabled={editing > 0 || confirming} className="bg-brand h-9 px-4 text-white">
+                <Button onClick={startQuestions} disabled={editing > 0 || confirming} className="bg-brand h-9 px-4 text-white">
                   {confirming ? <Loader2 className="animate-spin" /> : null}
                   Everything looks right <ArrowRight />
                 </Button>
