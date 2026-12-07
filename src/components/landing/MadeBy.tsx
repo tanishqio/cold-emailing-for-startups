@@ -6,6 +6,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 const LINKS = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/tanishqbhakar/", handle: "in/tanishqbhakar", Icon: LinkedinIcon },
   { label: "GitHub", href: "https://github.com/tanishqio", handle: "tanishqio", Icon: GithubIcon },
+  { label: "X", href: "https://x.com/tanzeeeero", handle: "@tanzeeeero", Icon: XIcon },
 ];
 
 // "Made by Tanishq Bhakar": hovering or focusing the name opens a small card with LinkedIn and
@@ -56,7 +57,15 @@ export function MadeBy() {
   );
 }
 
-// lucide-react 1.x no longer ships brand icons, so these two are inline SVGs (Simple Icons, CC0).
+// lucide-react 1.x no longer ships brand icons, so these are inline SVGs (Simple Icons, CC0).
+function XIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+    </svg>
+  );
+}
+
 function LinkedinIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
