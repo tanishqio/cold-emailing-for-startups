@@ -153,7 +153,7 @@ export function BackgroundFlow() {
         title="Your background"
         subtitle={<TextEffect per="word" preset="fade" as="span" speedReveal={1.5}>{summary(form)}</TextEffect>}
         actions={
-          <Button variant="outline" onClick={() => setStage("upload")}>
+          <Button variant="outline" onClick={() => router.push("/upload")}>
             <RotateCcw /> Upload a different CV
           </Button>
         }
