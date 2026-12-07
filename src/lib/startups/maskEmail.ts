@@ -1,10 +1,14 @@
-// With DEMO_MASK_EMAILS=true, API responses show "p***@krystelis.com" instead of
-// the full address, so a public demo never exposes a real founder's email.
+// With DEMO_MASK_EMAILS=true or NEXT_PUBLIC_DEMO_MODE=true (the hosted demo), responses show
+// "an***@krystelis.com" instead of the full address, so a public demo never exposes a founder's email.
+export function isDemoMode(): boolean {
+  return process.env.DEMO_MASK_EMAILS === "true" || process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+}
+
 export function maskEmail(address: string): string {
-  if (process.env.DEMO_MASK_EMAILS !== "true") return address;
+  if (!isDemoMode()) return address;
   const [local, domain] = address.split("@");
   if (!domain) return "***";
-  return `${local.slice(0, 1)}***@${domain}`;
+  return `${local.slice(0, 2)}***@${domain}`;
 }
 
 export type PrimaryEmail = { address: string; confidence: string; status: string } | null;

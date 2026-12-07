@@ -22,12 +22,12 @@ export function EnrichButton({ startupId, onDone }: { startupId: string; onDone:
         type="button"
         onClick={enrich}
         disabled={pending}
-        className="rounded bg-black px-3 py-1.5 text-sm text-white disabled:opacity-40"
+        className="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-40"
       >
         {pending ? "Enriching... (up to a minute)" : "Enrich"}
       </button>
-      {outcome && !outcome.ok && <p className="rounded bg-red-50 p-2 text-sm text-red-700">{outcome.error}</p>}
-      {outcome?.ok && <p className="rounded bg-green-50 p-2 text-sm text-green-800">{describe(outcome.result)}</p>}
+      {outcome && !outcome.ok && <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{outcome.error}</p>}
+      {outcome?.ok && <p className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">{describe(outcome.result)}</p>}
     </div>
   );
 }

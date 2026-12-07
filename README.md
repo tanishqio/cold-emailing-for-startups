@@ -1,6 +1,6 @@
 # Proofr outreach
 
-A cold-emailing tool for students and job seekers who want to reach founders of Indian startups. It reads your CV, matches you to founders from its own database, and helps you write short, honest emails. Built so far: Part 1 (project setup, CV upload and extraction) and Part 2 (startup database seed, add-company form, startup list and founder profile view).
+A cold-emailing tool for students and job seekers who want to reach founders of Indian startups. It reads your CV, matches you to founders from its own database, and helps you write short, honest emails. Built so far: Part 1 (CV upload and extraction), Part 2 (startup database, add-company form, startup list), Part 3A (the engine that finds websites and founders), and Parts 4-6 (matching, email drafts with test sends, and the outreach tracker).
 
 ## Stack
 
@@ -9,7 +9,8 @@ A cold-emailing tool for students and job seekers who want to reach founders of 
 - Prisma ORM + PostgreSQL (Docker locally, Neon when hosted)
 - unpdf for PDF text and link extraction
 - zod for validation
-- Ollama running locally (default model `qwen2.5:7b`), called over its HTTP API
+- Ollama running locally (default model `qwen2.5:7b`), called over its HTTP API; `nomic-embed-text` for matching
+- UI: shadcn/ui components (Radix), motion for animation, lucide-react icons, sonner toasts; nodemailer for test sends only
 
 No paid APIs and no API keys.
 
@@ -21,8 +22,9 @@ Requirements: Node 20+, Docker, and [Ollama](https://ollama.com).
 # 1. Postgres 16 (listens on localhost:5433)
 docker compose up -d
 
-# 2. The local model (about 4.7 GB)
+# 2. The local models (about 4.7 GB + 270 MB)
 ollama pull qwen2.5:7b
+ollama pull nomic-embed-text   # embeddings for matching; without it, matching uses keyword overlap
 
 # 3. Env file: copy, then set the user and password in both URLs (proofr / proofr for the Docker database)
 cp .env.example .env
@@ -75,7 +77,7 @@ The seed only creates missing rows, matching names without case. It never change
 | `enriched` | has a description or founders |
 | `emails_found` | at least one founder has a primary email candidate |
 
-Set `DEMO_MASK_EMAILS=true` to show founder emails as `p***@domain.com` in API responses. For checking the founder profile page before Part 3, `npm run db:dev-founder` adds one fake test founder to the first startup, and `npm run db:dev-founder -- --remove` deletes it.
+Set `DEMO_MASK_EMAILS=true` to show founder emails as `pa***@domain.com` in API responses. For checking the founder profile page before Part 3, `npm run db:dev-founder` adds one fake test founder to the first startup, and `npm run db:dev-founder -- --remove` deletes it.
 
 ## Engine 3A: find each startup's website, founders and country
 
@@ -100,6 +102,80 @@ In short:
 **Never fetched:** LinkedIn, X, Facebook, Instagram, Crunchbase, Tracxn, Wellfound, Glassdoor and data-broker sites, because their terms forbid scraping or they sell personal data. Every request checks `robots.txt`, waits at least 1 second per site and uses a clear user-agent.
 
 **Keys** (all optional, in `.env`): `SERPER_API_KEY` for search, `DATA_GOV_IN_API_KEY` for the MCA register. Without them the engine still runs on guessed domains. Ollama must run locally for founder extraction; without it, domains, DNS and the MCA check still work.
+
+## The flow: Background → People → Emails → Tracker
+
+| Page | What happens |
+|---|---|
+| `/` | Landing page. |
+| `/background` | Upload the CV. The facts appear as chips (education, companies, skills, interests) that you can remove or add to. Three questions: target role, sectors you like, preferred city or remote. **Find my people** saves the profile and runs matching. |
+| `/people` | Ranked founders: role, startup, city, where they were found (Company site / News / Search / Manual), score bar with a Strong / Good / Weak label, shared-fact chips, a one-line reason and an email badge. Filters: sector, label, has email. **Re-rank** runs matching again. |
+| `/people/[id]` | The founder profile with a "Why this match" table whose points add up to the score, and **Write email**. |
+| `/emails` | Drafts per founder (first email and 3 follow-ups). The first draft streams in from the local model. Edit, Regenerate, Save, Copy, and **Send test to myself**. |
+| `/tracker` | A board by status with counters (contacted, replied, reply rate, follow-ups due today), a status dropdown, **Mark replied**, **Write follow-up**, and a timeline drawer. |
+
+Old links still work: `/onboarding` and `/profile` redirect to `/background`, `/founders/:id` to `/people/:id`.
+
+## How matching scores (Part 4)
+
+Code: `src/lib/matching/`. `score.ts` is a pure function, `scoreFounder(userFacts, founder)`, that returns the score, the points per signal and the shared facts.
+
+| Signal | Points | Rule |
+|---|---|---|
+| Same college | 25 | Same institution key (`normalize.ts`, plus a 0.9 string-similarity fallback). 20 points, +5 if the years overlap |
+| Same past company | 20 | Same company key |
+| Skills ↔ startup fit | 20 | Cosine similarity of `nomic-embed-text` embeddings (your skills + interests vs. the startup's description, sector and founder bios), scaled 0.55 → 0 and 0.70 → 20. Without Ollama: 5 points per skill found in the startup's text, directly or through a small synonym map (node ↔ backend, react ↔ frontend, ml ↔ ai) |
+| Sector match | 15 | One of your sectors is the startup's sector: 15. Related (in its description, or a neighbouring sector): 8 |
+| Role fit | 10 | SDE / AI / Data: CTO or tech co-founder 10, CEO or founder 6. Product: CEO or founder 10, CTO 6. No answer: 5 |
+| Location | 5 | Same city 5 (Delhi, Noida and Gurugram count as NCR), remote OK 3 |
+| Reachability | 5 | Primary email confidence high 5, medium 3, low 1, none 0 |
+
+`rank.ts` drops startups flagged `not_india`, scores every founder, sorts by score, then email confidence, then the number of shared facts, and keeps at most 2 founders per startup in the top 20. Labels: Strong 70+, Good 40-69, Weak under 40 (still shown). Each run replaces the user's `Match` rows (score, breakdown JSON, reason, rank). Embeddings are cached per startup in memory and in `.cache/embeddings.json` (git-ignored); the log says which mode ran (`[matching] skills fit mode: embeddings` or `keywords`).
+
+`reason.ts` builds the one-line reason from a template that only uses shared facts ("You both studied at IIT Delhi, and their team works with React, which you know."). With `MATCH_SMOOTH_REASONS=true` the local model rewords the top 20 after the response is sent, and a reworded line is kept only if every college, company and skill in it is a shared fact. It is off by default: with `qwen2.5:3b` the reworded lines passed the check but often read worse than the template.
+
+## Email grounding (Part 5)
+
+Code: `src/lib/emails/`. The model gets your profile, the founder, the startup and the shared facts, and must return JSON `{subject, body}` (validated with zod): subject under 8 words, body 80-120 words, at least one shared fact, one specific thing from the startup's description, one small ask (a 15-minute chat or whether they hire interns), no flattery. Follow-ups (day 3, 7, 14) are 40-60 words and add one detail the earlier emails did not use.
+
+Every draft is checked before it is shown as final:
+
+- every number, every well-known company or college (Google, Razorpay, IIT...), every college-like phrase and every capitalised name in the body must appear in the inputs;
+- length, placeholders like `[Name]`, and that at least one shared fact is mentioned;
+- sentences with flattery ("impressed", "amazing") are dropped.
+
+A failed draft is regenerated once with the reasons; if it fails again, or Ollama is down, a template email built only from the facts is used. The facts the final email uses are saved in `EmailDraft.factsUsed` and shown as chips under the editor. The check catches invented names and numbers, not every wrong claim (a small model can still write "currently interning" about a past internship), which is why you review every email before sending.
+
+## Test sends only
+
+`sendTest.ts` has no "to" parameter: it can only send to `TEST_RECIPIENT`, with the subject prefixed `[TEST → founder name]`. Founders are never emailed. Without SMTP settings the button offers **Download .eml** (addressed to you) and **Open in mail app** (a `mailto:` to yourself) instead. Any test send marks the draft `test_sent` and updates the tracker.
+
+## Outreach tracker (Part 6)
+
+Code: `src/lib/outreach/`. Writing a draft creates an `Outreach` row (`not_contacted`). Status flow: `not_contacted` → `test_sent` (or `sent`, marked by hand) → `follow_up_due` (automatic when the follow-up date has passed with no reply) → `replied` → `meeting` → `closed`. After the first email the next follow-up is due 3 days later, then 7 and 14 days after the first email. Every change adds an `OutreachEvent`, shown as the timeline.
+
+## Environment variables for Parts 4-6
+
+| Variable | Use |
+|---|---|
+| `OLLAMA_MODEL` | Chat model for emails (and optional reason wording), e.g. `qwen2.5:3b` |
+| `OLLAMA_EMBED_MODEL` | Embedding model, default `nomic-embed-text` |
+| `MATCH_FIT_MODE` | `keywords` to skip embeddings |
+| `MATCH_SMOOTH_REASONS` | `true` to reword the top 20 reasons with the model |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | SMTP for test sends, e.g. Gmail `smtp.gmail.com`, `587`, your address and an [app password](https://support.google.com/accounts/answer/185833) |
+| `TEST_RECIPIENT` | The only address test emails go to (yours) |
+| `NEXT_PUBLIC_DEMO_MODE` | `true` on the hosted demo: founder emails show as `an***@domain.com` |
+
+## Demo data
+
+Before the engine has found founders, 9 fake founders (on existing seeded startups, with `firstname@example.com` emails) let you try every page. Some share IIT Delhi, GGSIPU or Razorpay with a typical CS student CV, some share nothing, one has no email, one has no education, experience or bio.
+
+```bash
+npm run db:seed-demo              # add them (safe to re-run)
+npm run db:seed-demo -- --remove  # delete exactly those rows, with their matches, drafts and outreach
+```
+
+They are marked with `sourceUrls: ["demo"]` and shown with a "Demo" badge. Startups are never changed.
 
 ## Limitations so far
 

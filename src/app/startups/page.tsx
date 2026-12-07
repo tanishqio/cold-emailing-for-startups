@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Plus } from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
 import { StartupTable } from "@/components/startups/StartupTable";
+import { Button } from "@/components/ui/button";
 import { STATUS_LABELS } from "@/components/StatusBadge";
 import type { StartupListItem } from "@/lib/startups/listStartups";
 import { STARTUP_STATUSES } from "@/lib/startups/status";
@@ -40,22 +43,27 @@ export default function StartupsPage() {
   }, [q, status]);
 
   return (
-    <main className="mx-auto w-full max-w-4xl space-y-4 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Startups</h1>
-        <Link href="/startups/new" className="rounded bg-black px-3 py-1.5 text-sm text-white">
-          Add company
-        </Link>
-      </div>
+    <div className="space-y-4">
+      <PageHeader
+        title="Startups"
+        subtitle="The self-sourced database: Indian startups, with the founders and emails the engine found."
+        actions={
+          <Button asChild>
+            <Link href="/startups/new">
+              <Plus /> Add company
+            </Link>
+          </Button>
+        }
+      />
       <div className="flex flex-wrap gap-3">
         <input
-          className="flex-1 rounded border border-gray-300 px-2 py-1.5 text-sm"
+          className="h-9 flex-1 rounded-lg border border-border bg-white px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           placeholder="Search by name"
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
         <select
-          className="rounded border border-gray-300 px-2 py-1.5 text-sm"
+          className="h-9 rounded-lg border border-border bg-white px-2 text-sm"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
         >
@@ -68,9 +76,9 @@ export default function StartupsPage() {
         </select>
       </div>
 
-      {error && <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {!error && startups === null && <p className="text-sm text-gray-600">Loading...</p>}
+      {error && <p className="rounded-xl border border-border bg-card p-4 text-sm text-destructive">{error}</p>}
+      {!error && startups === null && <p className="text-sm text-muted-foreground">Loading...</p>}
       {startups && <StartupTable startups={startups} />}
-    </main>
+    </div>
   );
 }

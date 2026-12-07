@@ -7,9 +7,9 @@ type Props = {
 };
 
 export function TextField({ label, value, onChange, placeholder, multiline }: Props) {
-  const className = "mt-1 w-full rounded border border-gray-300 px-2 py-1.5 text-sm";
+  const className = "mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm tracking-normal text-foreground normal-case outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
   return (
-    <label className="block text-sm font-medium text-gray-700">
+    <label className="block text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
       {label}
       {multiline ? (
         <textarea

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { TopNav } from "@/components/TopNav";
+import { Providers } from "@/components/shell/Providers";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,15 +18,13 @@ export const metadata: Metadata = {
   description: "Cold emails to Indian startup founders, built from your CV",
 };
 
+// The landing page (app/page.tsx) is full width; every other page gets the app shell
+// from app/(app)/layout.tsx or app/startups/layout.tsx.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
-        <TopNav />
-        {children}
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <body className="min-h-full">
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

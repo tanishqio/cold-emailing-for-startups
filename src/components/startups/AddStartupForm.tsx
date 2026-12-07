@@ -47,7 +47,7 @@ export function AddStartupForm() {
         placeholder="e.g. https://krystelis.com"
       />
       {error && (
-        <p className="rounded bg-red-50 p-3 text-sm text-red-700">
+        <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           {error.message}{" "}
           {error.existing && (
             <Link href={`/startups/${error.existing.id}`} className="underline">
@@ -59,7 +59,7 @@ export function AddStartupForm() {
       <button
         type="submit"
         disabled={saving || !name.trim()}
-        className="rounded bg-black px-4 py-2 text-sm text-white disabled:opacity-40"
+        className="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-40"
       >
         {saving ? "Adding..." : "Add company"}
       </button>

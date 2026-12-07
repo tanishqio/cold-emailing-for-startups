@@ -1,17 +1,16 @@
-import Link from "next/link";
+import { PageHeader } from "@/components/PageHeader";
 import { AddStartupForm } from "@/components/startups/AddStartupForm";
 
 export default function NewStartupPage() {
   return (
-    <main className="mx-auto w-full max-w-xl space-y-4 p-6">
-      <Link href="/startups" className="text-sm text-gray-600 underline">
-        ← All startups
-      </Link>
-      <h1 className="text-2xl font-semibold">Add a company</h1>
-      <p className="text-sm text-gray-600">
-        Add an Indian startup you would like to work at. The engine finds its founders and their emails later.
-      </p>
-      <AddStartupForm />
-    </main>
+    <div className="max-w-xl">
+      <PageHeader
+        title="Add a company"
+        subtitle="Add an Indian startup you would like to work at. The engine finds its founders and their emails."
+      />
+      <div className="rounded-xl border border-border bg-card p-6">
+        <AddStartupForm />
+      </div>
+    </div>
   );
 }

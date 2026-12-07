@@ -5,12 +5,23 @@ import { z } from "zod";
 export const SECTOR_OPTIONS = [
   { value: "ai", label: "AI" },
   { value: "fintech", label: "Fintech" },
-  { value: "edtech", label: "Edtech" },
-  { value: "healthtech", label: "Healthtech" },
   { value: "saas", label: "SaaS" },
-  { value: "consumer", label: "Consumer" },
+  { value: "health", label: "Health" },
+  { value: "edtech", label: "Edtech" },
+  { value: "d2c", label: "D2C" },
   { value: "climate", label: "Climate" },
-  { value: "deeptech", label: "Deep tech" },
+  { value: "deeptech", label: "Deeptech" },
+  { value: "other", label: "Other" },
+] as const;
+
+export type SectorKey = (typeof SECTOR_OPTIONS)[number]["value"];
+
+// Stored in UserProfile.targetRole. Older free-text answers ("SDE intern") are read by roleFromText in matching.
+export const TARGET_ROLE_OPTIONS = [
+  { value: "sde", label: "SDE" },
+  { value: "ai_ml", label: "AI / ML" },
+  { value: "product", label: "Product" },
+  { value: "data", label: "Data" },
   { value: "other", label: "Other" },
 ] as const;
 

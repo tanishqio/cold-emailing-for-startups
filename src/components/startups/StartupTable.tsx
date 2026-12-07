@@ -4,49 +4,54 @@ import { FlagBadges } from "@/components/FlagBadges";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { StartupListItem } from "@/lib/startups/listStartups";
 
+// The startups as a data grid card (ReUI style): sticky header, quiet rows, hover highlight.
 export function StartupTable({ startups }: { startups: StartupListItem[] }) {
   if (startups.length === 0) {
     return <EmptyState>No startups match. If the list is empty, run npm run db:seed.</EmptyState>;
   }
 
   return (
-    <div className="overflow-x-auto">
-      <p className="mb-2 text-sm text-gray-500">{startups.length} startups</p>
-      <table className="w-full text-left text-sm">
-        <thead className="border-b border-gray-200 text-gray-500">
-          <tr>
-            <th className="py-2 pr-3 font-medium">Name</th>
-            <th className="py-2 pr-3 font-medium">Domain</th>
-            <th className="py-2 pr-3 font-medium">Sector</th>
-            <th className="py-2 pr-3 font-medium">City</th>
-            <th className="py-2 pr-3 font-medium">Country</th>
-            <th className="py-2 pr-3 font-medium">Founders</th>
-            <th className="py-2 font-medium">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {startups.map((s) => (
-            <tr key={s.id} className="border-b border-gray-100 hover:bg-gray-50">
-              <td className="py-2 pr-3">
-                <Link href={`/startups/${s.id}`} className="font-medium text-blue-700 underline">
-                  {s.name}
-                </Link>
-                <div className="mt-1">
-                  <FlagBadges flags={s.flags} />
-                </div>
-              </td>
-              <td className="py-2 pr-3">{s.domain ?? <span className="text-gray-400">not found yet</span>}</td>
-              <td className="py-2 pr-3">{s.sector ?? <span className="text-gray-400">-</span>}</td>
-              <td className="py-2 pr-3">{s.city ?? <span className="text-gray-400">-</span>}</td>
-              <td className="py-2 pr-3">{s.country ?? <span className="text-gray-400">-</span>}</td>
-              <td className="py-2 pr-3">{s.founderCount}</td>
-              <td className="py-2">
-                <StatusBadge status={s.status} />
-              </td>
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="max-h-[70vh] overflow-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="sticky top-0 z-10 border-b border-border bg-card text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
+            <tr>
+              <th className="px-4 py-3 font-medium">Name</th>
+              <th className="px-4 py-3 font-medium">Domain</th>
+              <th className="px-4 py-3 font-medium">Sector</th>
+              <th className="px-4 py-3 font-medium">City</th>
+              <th className="px-4 py-3 font-medium">Country</th>
+              <th className="px-4 py-3 text-right font-medium">Founders</th>
+              <th className="px-4 py-3 font-medium">Status</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {startups.map((s) => (
+              <tr key={s.id} className="border-b border-border last:border-0 hover:bg-background">
+                <td className="px-4 py-3">
+                  <Link href={`/startups/${s.id}`} className="font-medium hover:underline">
+                    {s.name}
+                  </Link>
+                  {s.flags.length > 0 && (
+                    <div className="mt-1">
+                      <FlagBadges flags={s.flags} />
+                    </div>
+                  )}
+                </td>
+                <td className="px-4 py-3 text-muted-foreground">{s.domain ?? "not found yet"}</td>
+                <td className="px-4 py-3">{s.sector ?? <span className="text-muted-foreground">-</span>}</td>
+                <td className="px-4 py-3">{s.city ?? <span className="text-muted-foreground">-</span>}</td>
+                <td className="px-4 py-3">{s.country ?? <span className="text-muted-foreground">-</span>}</td>
+                <td className="px-4 py-3 text-right tabular-nums">{s.founderCount}</td>
+                <td className="px-4 py-3">
+                  <StatusBadge status={s.status} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">{startups.length} startups</p>
     </div>
   );
 }

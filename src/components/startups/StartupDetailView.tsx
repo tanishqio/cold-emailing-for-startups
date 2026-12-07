@@ -10,7 +10,7 @@ export function StartupDetailView({ startup }: { startup: StartupDetail }) {
   return (
     <div className="space-y-4 text-sm">
       <div className="flex items-center gap-3">
-        <h1 className="text-2xl font-semibold">{startup.name}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{startup.name}</h1>
         <StatusBadge status={startup.status} />
         <FlagBadges flags={startup.flags} />
       </div>
@@ -48,12 +48,12 @@ export function StartupDetailView({ startup }: { startup: StartupDetail }) {
         ) : (
           <ul className="space-y-2">
             {startup.founders.map((f) => (
-              <li key={f.id} className="flex items-center justify-between rounded bg-gray-50 px-3 py-2">
+              <li key={f.id} className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
                 <span>
                   <span className="font-medium">{f.name}</span>
-                  <span className="text-gray-600">, {f.role}</span>
+                  <span className="text-muted-foreground">, {f.role}</span>
                 </span>
-                <Link href={`/founders/${f.id}`} className="text-blue-700 underline">
+                <Link href={`/people/${f.id}`} className="underline decoration-border underline-offset-4 hover:decoration-foreground">
                   View profile
                 </Link>
               </li>
@@ -82,8 +82,8 @@ export function StartupDetailView({ startup }: { startup: StartupDetail }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <span className="text-gray-500">{label}: </span>
-      {children ?? <span className="text-gray-400">Not found yet</span>}
+      <span className="text-muted-foreground">{label}: </span>
+      {children ?? <span className="text-muted-foreground/70">Not found yet</span>}
     </div>
   );
 }
