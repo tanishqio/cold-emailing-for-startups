@@ -1,7 +1,8 @@
 import { db } from "@/lib/db";
 import { getDemoUser } from "@/lib/demoUser";
 import { founderSource } from "@/lib/founderSource";
-import { emailBadge, getMatch } from "@/lib/matching/getMatches";
+import { shownEmail } from "@/lib/emailLabel";
+import { getMatch } from "@/lib/matching/getMatches";
 import { getFounder } from "@/lib/startups/getFounder";
 
 // GET /api/people/:founderId - the founder profile, plus this user's match (score breakdown) if ranked.
@@ -18,7 +19,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/people/[fou
     return Response.json({
       founder,
       source: founderSource(founder, founder.startup.domain),
-      emailBadge: emailBadge(founder.primaryEmail?.confidence),
+      email: shownEmail(founder.primaryEmail, founder.startup.companyEmail),
       match,
       hasDraft: draftCount > 0,
     });

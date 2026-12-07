@@ -4,15 +4,7 @@ import { matchLabel } from "@/lib/matching/score";
 import { startupSectors } from "@/lib/matching/sectors";
 import type { Breakdown, MatchLabel, SharedFact, StoredBreakdown } from "@/lib/matching/types";
 import type { SectorKey } from "@/lib/profile/schema";
-import { maskEmail } from "@/lib/startups/maskEmail";
-
-export type EmailBadge = "verified" | "likely" | "none";
-
-// Verified = high confidence (published on the site or accepted by the mail server).
-export function emailBadge(confidence: string | null | undefined): EmailBadge {
-  if (!confidence) return "none";
-  return confidence === "high" ? "verified" : "likely";
-}
+import { shownEmail, type ShownEmail } from "@/lib/emailLabel";
 
 export type MatchItem = {
   founderId: string;
@@ -27,7 +19,7 @@ export type MatchItem = {
   breakdown: Breakdown;
   sharedFacts: SharedFact[];
   fitMode: StoredBreakdown["fitMode"];
-  email: { badge: EmailBadge; address: string | null };
+  email: ShownEmail; // the founder's email, or the company inbox when there is none
 };
 
 const MATCH_INCLUDE = {
@@ -39,7 +31,7 @@ const MATCH_INCLUDE = {
       sourceUrls: true,
       foundVia: true,
       confidence: true,
-      startup: { select: { id: true, name: true, city: true, sector: true, description: true, domain: true } },
+      startup: { select: { id: true, name: true, city: true, sector: true, description: true, domain: true, companyEmail: true } },
       emails: { where: { isPrimary: true }, select: { address: true, confidence: true }, take: 1 },
     },
   },
@@ -74,7 +66,7 @@ function toItem(row: MatchRow): MatchItem {
     breakdown: stored.points,
     sharedFacts: stored.sharedFacts ?? [],
     fitMode: stored.fitMode,
-    email: { badge: emailBadge(email?.confidence), address: email ? maskEmail(email.address) : null },
+    email: shownEmail(email, founder.startup.companyEmail),
   };
 }
 

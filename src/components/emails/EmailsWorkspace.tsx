@@ -53,7 +53,7 @@ export function EmailsWorkspace() {
           role: d.founder.role,
           startupName: d.founder.startup.name,
           source: d.source,
-          email: d.founder.primaryEmail,
+          email: d.email,
         }),
       )
       .catch(() => setError("This founder does not exist."));

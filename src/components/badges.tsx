@@ -1,7 +1,7 @@
-import { BadgeCheck, Briefcase, CircleDashed, Code2, GraduationCap, Layers, MailX, MapPin, UserRound, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Briefcase, CircleDashed, Code2, GraduationCap, HelpCircle, Inbox, Layers, MailX, MapPin, UserRound, type LucideIcon } from "lucide-react";
 import type { FounderSource } from "@/lib/founderSource";
 import { displayTerm } from "@/lib/matching/display";
-import type { EmailBadge as EmailBadgeKind } from "@/lib/matching/getMatches";
+import { EMAIL_BADGE_LABELS, type EmailBadge as EmailBadgeKind } from "@/lib/emailLabel";
 import type { MatchLabel, SharedFact } from "@/lib/matching/types";
 import { cn } from "@/lib/utils";
 
@@ -26,26 +26,23 @@ export function FounderSourceBadge({ source }: { source: FounderSource }) {
   );
 }
 
+const EMAIL_STYLES: Record<EmailBadgeKind, { className: string; Icon: LucideIcon; title: string }> = {
+  verified: { className: "border-green-500/20 bg-green-500/10 text-green-400", Icon: BadgeCheck, title: "Published, or the mail server confirmed it" },
+  probable: { className: "border-amber-500/20 bg-amber-500/10 text-amber-300", Icon: CircleDashed, title: "Likely right, not fully proven" },
+  guess: { className: "border-border bg-muted text-muted-foreground", Icon: HelpCircle, title: "Built from the company's email pattern, not checked" },
+  company: { className: "border-border bg-background text-foreground", Icon: Inbox, title: "The company's shared inbox, not the founder's own address" },
+  none: { className: "border-border bg-muted text-muted-foreground", Icon: MailX, title: "No email found yet" },
+};
+
+// Verified (high), Probable (medium), Guess (low), or Company inbox when the founder has no email.
 export function EmailBadge({ badge }: { badge: EmailBadgeKind }) {
-  if (badge === "verified")
-    return (
-      <span className={cn(PILL, "border-green-500/20 bg-green-500/10 text-green-400")}>
-        <BadgeCheck className="size-3" /> Verified
-      </span>
-    );
-  if (badge === "likely")
-    return (
-      <span className={cn(PILL, "border-amber-500/20 bg-amber-500/10 text-amber-300")}>
-        <CircleDashed className="size-3" /> Likely
-      </span>
-    );
+  const { className, Icon, title } = EMAIL_STYLES[badge];
   return (
-    <span className={cn(PILL, "border-border bg-muted text-muted-foreground")}>
-      <MailX className="size-3" /> No email yet
+    <span className={cn(PILL, className)} title={title}>
+      <Icon className="size-3" /> {EMAIL_BADGE_LABELS[badge]}
     </span>
   );
 }
-
 export function MatchLabelBadge({ label }: { label: MatchLabel }) {
   const style =
     label === "Strong"

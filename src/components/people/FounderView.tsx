@@ -15,11 +15,12 @@ import { AnimatedBackground } from "@/components/ui/animated-background";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { FounderSource } from "@/lib/founderSource";
-import type { EmailBadge as EmailBadgeKind, MatchItem } from "@/lib/matching/getMatches";
+import type { ShownEmail } from "@/lib/emailLabel";
+import type { MatchItem } from "@/lib/matching/getMatches";
 import type { FounderDetail } from "@/lib/startups/getFounder";
 import { useFetchJson } from "@/lib/useFetchJson";
 
-type Data = { founder: FounderDetail; source: FounderSource; emailBadge: EmailBadgeKind; match: MatchItem | null; hasDraft: boolean };
+type Data = { founder: FounderDetail; source: FounderSource; email: ShownEmail; match: MatchItem | null; hasDraft: boolean };
 
 const TABS = [
   { id: "why", label: "Why this match" },
@@ -49,7 +50,7 @@ export function FounderView() {
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <FounderSourceBadge source={data.source} />
-            <EmailBadge badge={data.emailBadge} />
+            <EmailBadge badge={data.email.badge} />
           </div>
           <h2 className="text-4xl font-semibold tracking-tight">{founder.name}</h2>
           <p className="text-muted-foreground">

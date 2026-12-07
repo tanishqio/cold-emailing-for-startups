@@ -1,7 +1,8 @@
-import { ConfidenceBadge } from "@/components/ConfidenceBadge";
+import { EmailBadge } from "@/components/badges";
 import { EmptyState } from "@/components/EmptyState";
 import { ExternalLink } from "@/components/ExternalLink";
 import { Section } from "@/components/Section";
+import { emailBadge } from "@/lib/emailLabel";
 import type { FounderDetail } from "@/lib/startups/getFounder";
 
 // The founder's own facts: bio, experience, education, links, email and sources.
@@ -55,8 +56,14 @@ export function FounderProfile({ founder }: { founder: FounderDetail }) {
         {founder.primaryEmail ? (
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-mono">{founder.primaryEmail.address}</span>
-            <ConfidenceBadge confidence={founder.primaryEmail.confidence} />
+            <EmailBadge badge={emailBadge(founder.primaryEmail.confidence)} />
             <span className="text-muted-foreground">{founder.primaryEmail.status}</span>
+          </div>
+        ) : founder.startup.companyEmail ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-mono">{founder.startup.companyEmail}</span>
+            <EmailBadge badge="company" />
+            <span className="text-muted-foreground">No personal email found; this is the company&apos;s shared inbox.</span>
           </div>
         ) : (
           <EmptyState>No email found yet.</EmptyState>

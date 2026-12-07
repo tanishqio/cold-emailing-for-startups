@@ -1,3 +1,4 @@
+import { EMAIL_BADGE_LABELS } from "@/lib/emailLabel";
 import { factText } from "@/components/badges";
 import type { MatchItem } from "@/lib/matching/getMatches";
 import { cn } from "@/lib/utils";
@@ -43,7 +44,7 @@ export function BreakdownTable({ match }: { match: MatchItem }) {
       label: "Reachability",
       points: b.reachability,
       max: 5,
-      detail: match.email.badge === "none" ? "No email found yet" : `Email ${match.email.badge}`,
+      detail: match.email.badge === "none" ? "No email found yet" : match.email.badge === "company" ? "Company inbox only" : `Email: ${EMAIL_BADGE_LABELS[match.email.badge]}`,
     },
   ];
 

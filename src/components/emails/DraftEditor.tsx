@@ -5,12 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { PaperPlaneFly } from "@/components/aceternity/PaperPlane";
 import { DemoNote } from "@/components/DemoNote";
-import { FactChip, FounderSourceBadge } from "@/components/badges";
+import { EmailBadge, FactChip, FounderSourceBadge } from "@/components/badges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TextShimmer } from "@/components/ui/text-shimmer";
 import { Textarea } from "@/components/ui/textarea";
 import { DEMO_MODE } from "@/lib/demoMode";
+import type { ShownEmail } from "@/lib/emailLabel";
 import type { DraftView } from "@/lib/emails/drafts";
 import { partialJsonString } from "@/lib/emails/partialJson";
 import { testSubject } from "@/lib/emails/testSubject";
@@ -24,7 +25,7 @@ export type EditorFounder = {
   role: string;
   startupName: string;
   source: FounderSource;
-  email: { address: string } | null;
+  email: ShownEmail;
 };
 
 export type TestSendConfig = { smtpConfigured: boolean; recipient: string | null; demoMode: boolean };
@@ -203,7 +204,10 @@ export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, te
         </div>
         <div className="flex flex-col items-end gap-1 text-xs text-muted-foreground">
           <FounderSourceBadge source={founder.source} />
-          <span>Founder email (never sent to): {founder.email?.address ?? "not found yet"}</span>
+          <span className="flex items-center gap-1.5">
+            {founder.email.badge === "company" ? "Company inbox" : "Founder email"} (never sent to): {founder.email.address ?? "not found yet"}
+            <EmailBadge badge={founder.email.badge} />
+          </span>
         </div>
       </div>
 
