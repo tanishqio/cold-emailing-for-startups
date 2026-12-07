@@ -1,4 +1,4 @@
-import { BadgeCheck, CircleDashed, MailX } from "lucide-react";
+import { BadgeCheck, Briefcase, CircleDashed, Code2, GraduationCap, Layers, MailX, MapPin, UserRound, type LucideIcon } from "lucide-react";
 import type { FounderSourceLabel } from "@/lib/founderSource";
 import { displayTerm } from "@/lib/matching/display";
 import type { EmailBadge as EmailBadgeKind } from "@/lib/matching/getMatches";
@@ -11,7 +11,7 @@ const PILL = "inline-flex items-center gap-1 whitespace-nowrap rounded-full bord
 
 export function FounderSourceBadge({ source }: { source: FounderSourceLabel }) {
   return (
-    <span className={cn(PILL, "border-border bg-white text-muted-foreground")} title="Where this person was found">
+    <span className={cn(PILL, "border-border bg-background text-muted-foreground")} title="Where this person was found">
       {source}
     </span>
   );
@@ -20,13 +20,13 @@ export function FounderSourceBadge({ source }: { source: FounderSourceLabel }) {
 export function EmailBadge({ badge }: { badge: EmailBadgeKind }) {
   if (badge === "verified")
     return (
-      <span className={cn(PILL, "border-green-200 bg-green-50 text-green-700")}>
+      <span className={cn(PILL, "border-green-500/20 bg-green-500/10 text-green-400")}>
         <BadgeCheck className="size-3" /> Verified
       </span>
     );
   if (badge === "likely")
     return (
-      <span className={cn(PILL, "border-amber-200 bg-amber-50 text-amber-700")}>
+      <span className={cn(PILL, "border-amber-500/20 bg-amber-500/10 text-amber-300")}>
         <CircleDashed className="size-3" /> Likely
       </span>
     );
@@ -40,20 +40,20 @@ export function EmailBadge({ badge }: { badge: EmailBadgeKind }) {
 export function MatchLabelBadge({ label }: { label: MatchLabel }) {
   const style =
     label === "Strong"
-      ? "border-foreground bg-foreground text-white"
+      ? "border-transparent bg-brand text-white"
       : label === "Good"
-        ? "border-border bg-white text-foreground"
+        ? "border-border bg-background text-foreground"
         : "border-border bg-muted text-muted-foreground";
   return <span className={cn(PILL, style)}>{label} match</span>;
 }
 
-const FACT_ICON: Record<SharedFact["kind"], string> = {
-  college: "🎓",
-  company: "💼",
-  skill: "🧠",
-  sector: "🧠",
-  role: "👤",
-  location: "📍",
+const FACT_ICON: Record<SharedFact["kind"], LucideIcon> = {
+  college: GraduationCap,
+  company: Briefcase,
+  skill: Code2,
+  sector: Layers,
+  role: UserRound,
+  location: MapPin,
 };
 
 export function factText(fact: SharedFact): string {
@@ -63,9 +63,10 @@ export function factText(fact: SharedFact): string {
 }
 
 export function FactChip({ fact }: { fact: SharedFact }) {
+  const Icon = FACT_ICON[fact.kind];
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-2.5 py-1 text-xs text-foreground">
-      <span aria-hidden>{FACT_ICON[fact.kind]}</span>
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-xs text-foreground">
+      <Icon className="size-3 text-muted-foreground" strokeWidth={2} aria-hidden />
       {factText(fact)}
     </span>
   );

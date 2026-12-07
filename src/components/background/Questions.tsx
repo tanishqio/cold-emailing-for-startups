@@ -22,7 +22,7 @@ function OptionChip({ selected, onClick, children }: { selected: boolean; onClic
       onClick={onClick}
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-        selected ? "border-foreground bg-foreground text-white" : "border-border bg-white text-foreground hover:border-foreground/40",
+        selected ? "border-transparent bg-brand text-white" : "border-border bg-background text-foreground hover:border-foreground/40",
       )}
     >
       {selected && <Check className="size-3.5" />}
@@ -88,7 +88,7 @@ export function Questions({ form, set }: Props) {
               set("locationPref", joinLocation(e.target.value, remote));
             }}
             placeholder="e.g. Bengaluru"
-            className="h-9 max-w-60 bg-white"
+            className="h-9 max-w-60 bg-background"
             aria-label="Preferred city"
           />
           <OptionChip selected={remote} onClick={() => set("locationPref", joinLocation(city, !remote))}>

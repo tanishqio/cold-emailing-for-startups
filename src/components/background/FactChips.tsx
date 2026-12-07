@@ -38,7 +38,7 @@ export function FactChips({ title, icon, items, onAdd, onRemove, placeholder, de
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               exit={{ opacity: 0, scale: 0.9 }}
               transition={{ duration: 0.25, delay: Math.min((delayStart + index) * 0.05, 2) }}
-              className="flex items-center gap-1.5 rounded-full border border-border bg-white py-1 pr-1 pl-3 text-sm"
+              className="flex items-center gap-1.5 rounded-full border border-border bg-background py-1 pr-1 pl-3 text-sm"
             >
               <span aria-hidden>{icon}</span>
               {item}

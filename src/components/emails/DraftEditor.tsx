@@ -246,7 +246,7 @@ export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, te
           )}
           <label className="block space-y-1.5">
             <span className="text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">Subject</span>
-            <Input value={shownSubject} onChange={(e) => setSubject(e.target.value)} readOnly={streaming} className="bg-white" />
+            <Input value={shownSubject} onChange={(e) => setSubject(e.target.value)} readOnly={streaming} className="bg-background" />
           </label>
           <label className="block space-y-1.5">
             <span className="flex justify-between text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
@@ -257,7 +257,7 @@ export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, te
               onChange={(e) => setBody(e.target.value)}
               readOnly={streaming}
               rows={13}
-              className="min-h-72 bg-white leading-relaxed"
+              className="min-h-72 bg-background leading-relaxed"
             />
           </label>
 

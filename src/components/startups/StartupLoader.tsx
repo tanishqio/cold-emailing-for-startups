@@ -19,12 +19,12 @@ export function StartupLoader() {
 
   if (loading && !data) return <p className="text-sm text-muted-foreground">Loading...</p>;
   if (notFound) return <p className="text-sm text-muted-foreground">This startup does not exist.</p>;
-  if (error || !data) return <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>;
+  if (error || !data) return <p className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">{error}</p>;
 
   return (
     <>
       {justAdded && (
-        <p className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+        <p className="rounded-xl border border-green-500/20 bg-green-500/10 p-4 text-sm text-green-300">
           {data.startup.name} was added. The engine is enriching it now; click Enrich to run it again.
         </p>
       )}

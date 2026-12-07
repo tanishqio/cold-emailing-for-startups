@@ -69,7 +69,7 @@ export function DirectionAwareItem({ id, children, className }: { id: string; ch
       {active && (
         <motion.div
           layoutId={layoutId}
-          className="pointer-events-none absolute inset-0 rounded-xl border border-foreground/15 bg-white shadow-[0_8px_24px_-12px_rgba(0,0,0,0.18)]"
+          className="pointer-events-none absolute inset-0 rounded-xl border border-white/10 bg-white/[0.04] shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)]"
           initial={hover.from ? { opacity: 0, ...OFFSET[hover.from] } : false}
           animate={{ opacity: 1, x: 0, y: 0 }}
           transition={{ type: "spring", stiffness: 500, damping: 40, mass: 0.6 }}

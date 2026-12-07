@@ -136,7 +136,7 @@ function FounderButton(props: { active: boolean; name: string; startup: string; 
       onClick={props.onClick}
       className={cn(
         "flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left transition-colors",
-        props.active ? "bg-background shadow-[0_0_0_1px_var(--border)]" : "hover:bg-background",
+        props.active ? "bg-white/[0.06] shadow-[0_0_0_1px_var(--border)]" : "hover:bg-white/[0.03]",
       )}
     >
       <span className="min-w-0">

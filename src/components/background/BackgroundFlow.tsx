@@ -160,7 +160,7 @@ export function BackgroundFlow() {
       />
 
       {aiFailed && (
-        <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        <p className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-300">
           The local model was not available, so only your contact details were read. Add your facts as chips below.
         </p>
       )}
@@ -170,11 +170,11 @@ export function BackgroundFlow() {
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1.5">
               <span className="text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">Name</span>
-              <Input value={form.fullName ?? ""} onChange={(e) => set("fullName", e.target.value)} className="bg-white" />
+              <Input value={form.fullName ?? ""} onChange={(e) => set("fullName", e.target.value)} className="bg-background" />
             </label>
             <label className="space-y-1.5">
               <span className="text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">Headline</span>
-              <Input value={form.headline ?? ""} onChange={(e) => set("headline", e.target.value)} className="bg-white" />
+              <Input value={form.headline ?? ""} onChange={(e) => set("headline", e.target.value)} className="bg-background" />
             </label>
           </div>
 

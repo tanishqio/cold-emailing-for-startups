@@ -87,7 +87,7 @@ export function PeopleList() {
         title="Add your background first"
         action={
           <Button asChild>
-            <Link href="/background">Upload your CV</Link>
+            <Link href="/upload">Upload your CV</Link>
           </Button>
         }
       >
@@ -126,7 +126,7 @@ export function PeopleList() {
       {data.matches.length > 0 && (
         <div className="mb-6 flex flex-wrap items-center gap-2">
           <Select value={sector} onValueChange={setSector}>
-            <SelectTrigger className="w-40 bg-white" aria-label="Sector">
+            <SelectTrigger className="w-40 bg-background" aria-label="Sector">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -139,7 +139,7 @@ export function PeopleList() {
             </SelectContent>
           </Select>
           <Select value={label} onValueChange={setLabel}>
-            <SelectTrigger className="w-40 bg-white" aria-label="Match label">
+            <SelectTrigger className="w-40 bg-background" aria-label="Match label">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -149,7 +149,7 @@ export function PeopleList() {
               <SelectItem value="Weak">Weak (under 40)</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline" aria-pressed={hasEmail} onClick={() => setHasEmail(!hasEmail)} className={cn("bg-white", hasEmail && "border-foreground")}>
+          <Button variant="outline" aria-pressed={hasEmail} onClick={() => setHasEmail(!hasEmail)} className={cn("bg-background", hasEmail && "border-foreground")}>
             Has email
           </Button>
           <span className="ml-auto text-xs text-muted-foreground">{visible.length} shown</span>

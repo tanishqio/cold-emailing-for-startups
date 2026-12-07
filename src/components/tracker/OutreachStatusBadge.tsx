@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
 // Green = the founder answered, amber = waiting on you (follow-up due), grey = everything else.
 const STYLES: Record<OutreachStatus, string> = {
   not_contacted: "border-border bg-muted text-muted-foreground",
-  test_sent: "border-border bg-white text-foreground",
-  sent: "border-border bg-white text-foreground",
-  follow_up_due: "border-amber-200 bg-amber-50 text-amber-700",
-  replied: "border-green-200 bg-green-50 text-green-700",
-  meeting: "border-green-200 bg-green-50 text-green-700",
+  test_sent: "border-border bg-background text-foreground",
+  sent: "border-border bg-background text-foreground",
+  follow_up_due: "border-amber-500/20 bg-amber-500/10 text-amber-300",
+  replied: "border-green-500/20 bg-green-500/10 text-green-400",
+  meeting: "border-green-500/20 bg-green-500/10 text-green-400",
   closed: "border-border bg-muted text-muted-foreground",
 };
 

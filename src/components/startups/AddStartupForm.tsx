@@ -47,7 +47,7 @@ export function AddStartupForm() {
         placeholder="e.g. https://krystelis.com"
       />
       {error && (
-        <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <p className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">
           {error.message}{" "}
           {error.existing && (
             <Link href={`/startups/${error.existing.id}`} className="underline">

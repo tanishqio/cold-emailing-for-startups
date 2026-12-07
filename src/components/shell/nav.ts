@@ -1,9 +1,10 @@
-import { Building2, FileUser, KanbanSquare, Mail, Plus, Users, type LucideIcon } from "lucide-react";
+import { Building2, FileUp, KanbanSquare, Mail, Plus, UserRound, Users, type LucideIcon } from "lucide-react";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; sub?: boolean };
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/background", label: "Background", icon: FileUser },
+  { href: "/upload", label: "Upload CV", icon: FileUp },
+  { href: "/profile", label: "Profile", icon: UserRound },
   { href: "/people", label: "People", icon: Users },
   { href: "/emails", label: "Emails", icon: Mail },
   { href: "/tracker", label: "Tracker", icon: KanbanSquare },
@@ -19,6 +20,7 @@ export function activeNavHref(pathname: string): string | null {
 
 export function pageTitle(pathname: string): string {
   if (pathname === "/startups/new") return "Add a company";
+  if (pathname === "/upload/processing") return "Reading your CV";
   if (/^\/people\/.+/.test(pathname)) return "Founder profile";
   if (/^\/startups\/.+/.test(pathname)) return "Startup";
   const item = NAV_ITEMS.find((i) => i.href === activeNavHref(pathname));

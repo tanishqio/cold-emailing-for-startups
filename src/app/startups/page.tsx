@@ -57,13 +57,13 @@ export default function StartupsPage() {
       />
       <div className="flex flex-wrap gap-3">
         <input
-          className="h-9 flex-1 rounded-lg border border-border bg-white px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="h-9 flex-1 rounded-lg border border-border bg-background px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           placeholder="Search by name"
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
         <select
-          className="h-9 rounded-lg border border-border bg-white px-2 text-sm"
+          className="h-9 rounded-lg border border-border bg-background px-2 text-sm"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
         >

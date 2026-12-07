@@ -85,7 +85,7 @@ export function FounderView() {
         <AnimatedBackground
           defaultValue={tab}
           onValueChange={(id) => id && setTab(id)}
-          className="rounded-md bg-foreground"
+          className="rounded-md bg-background/10"
           transition={{ type: "spring", bounce: 0.15, duration: 0.35 }}
         >
           {TABS.map((t) => (
@@ -95,7 +95,7 @@ export function FounderView() {
               type="button"
               role="tab"
               aria-selected={tab === t.id}
-              className="px-3 py-1.5 text-sm text-muted-foreground transition-colors data-[checked=true]:text-white"
+              className="px-3 py-1.5 text-sm text-muted-foreground transition-colors data-[checked=true]:text-foreground"
             >
               {t.label}
             </button>

@@ -2,9 +2,9 @@ import type { StartupStatus } from "@/lib/startups/status";
 
 const STYLES: Record<StartupStatus, string> = {
   imported: "border border-border bg-muted text-muted-foreground",
-  domain_found: "border border-border bg-white text-foreground",
-  enriched: "border border-amber-200 bg-amber-50 text-amber-700",
-  emails_found: "border border-green-200 bg-green-50 text-green-700",
+  domain_found: "border border-border bg-background text-foreground",
+  enriched: "border border-amber-500/20 bg-amber-500/10 text-amber-300",
+  emails_found: "border border-green-500/20 bg-green-500/10 text-green-400",
 };
 
 export const STATUS_LABELS: Record<StartupStatus, string> = {
