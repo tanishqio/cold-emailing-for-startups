@@ -1,6 +1,6 @@
 # Proofr outreach
 
-A cold-emailing tool for students and job seekers who want to reach founders of Indian startups. It reads your CV, matches you to founders from its own database, and helps you write short, honest emails. Built so far: Part 1 (CV upload and extraction), Part 2 (startup database, add-company form, startup list), Part 3A (the engine that finds websites and founders), and Parts 4-6 (matching, email drafts with test sends, and the outreach tracker).
+A cold-emailing tool for students and job seekers who want to reach founders of Indian startups. It reads your CV, matches you to founders from its own database, and helps you write short, honest emails. Built so far: Part 1 (CV upload and extraction), Part 2 (startup database, add-company form, startup list), Part 3A (the engine that finds websites and founders), Part 3B (founder discovery and email finding and checking), and Parts 4-6 (matching, email drafts with test sends, and the outreach tracker).
 
 ## Stack
 
@@ -9,10 +9,10 @@ A cold-emailing tool for students and job seekers who want to reach founders of 
 - Prisma ORM + PostgreSQL (Docker locally, Neon when hosted)
 - unpdf for PDF text and link extraction
 - zod for validation
-- Ollama running locally (default model `qwen2.5:7b`), called over its HTTP API; `nomic-embed-text` for matching
+- Ollama running locally (model `qwen2.5:3b`), called over its HTTP API; `nomic-embed-text` for matching
 - UI: shadcn/ui components (Radix), motion for animation, lucide-react icons, sonner toasts; nodemailer for test sends only
 
-No paid APIs and no API keys.
+No paid APIs. Two optional free keys: `SERPER_API_KEY` (Serper free tier, 2,500 searches) and `DATA_GOV_IN_API_KEY` (MCA register). Everything runs without them.
 
 ## Local setup
 
@@ -22,18 +22,24 @@ Requirements: Node 20+, Docker, and [Ollama](https://ollama.com).
 # 1. Postgres 16 (listens on localhost:5433)
 docker compose up -d
 
-# 2. The local models (about 4.7 GB + 270 MB)
-ollama pull qwen2.5:7b
+# 2. The local models (about 1.9 GB + 270 MB); keep `ollama serve` running
+ollama pull qwen2.5:3b
 ollama pull nomic-embed-text   # embeddings for matching; without it, matching uses keyword overlap
 
 # 3. Env file: copy, then set the user and password in both URLs (proofr / proofr for the Docker database)
 cp .env.example .env
 
-# 4. Install, create the tables, run
-npm install          # also runs prisma generate
-npm run db:migrate
-npm run db:seed      # loads the 220 seed startups
-npm run dev          # http://localhost:3000
+# 4. Install, create the tables, load the startups
+npm install               # also runs prisma generate
+npx prisma migrate deploy # applies every migration in prisma/migrations
+npm run db:seed           # loads the 220 seed startups
+
+# 5. Optional: run the engine (needs Ollama; SERPER_API_KEY and DATA_GOV_IN_API_KEY are optional)
+npm run engine:3a -- --random 10   # websites, founders on the site, India check
+npm run engine:3b -- --limit 10    # more founders, then their emails
+
+# 6. Run the app
+npm run dev               # http://localhost:3000
 ```
 
 `npm run db:studio` opens Prisma Studio to inspect the data.
@@ -55,7 +61,7 @@ Without Ollama every step still runs on its code-only fallback. `npm run test:cv
 
 The user then checks everything on `/profile?verify=1`. `POST /api/profile` validates the whole profile with zod and saves it in one transaction (profile, education, experience, achievements). With `finalize: true` it also sets `verifiedAt`; matching only uses verified profiles. `institutionKey` and `companyKey` come from `src/lib/normalize.ts`.
 
-**Schema change without migrate.** The new columns (`grade`, `gradeValue`, `gradeScale`, `bullets`, `bulletSummaries`, `location`, `employmentType`, `verifiedAt`, `cvText`, and the `UserAchievement` table) are in `prisma/migrations/20261208100000_profile_cv_fields/migration.sql`, written with `ADD COLUMN IF NOT EXISTS` / `CREATE TABLE IF NOT EXISTS` so it is safe to run twice. Apply it with `npx prisma db execute --file prisma/migrations/20261208100000_profile_cv_fields/migration.sql --schema prisma/schema.prisma`, then `npx prisma generate`. Do not use `prisma migrate dev` or `db push` on the shared database: they would try to drop the engine branch's columns.
+**Profile columns.** The CV fields (`grade`, `gradeValue`, `gradeScale`, `bullets`, `bulletSummaries`, `location`, `employmentType`, `verifiedAt`, `cvText`, and the `UserAchievement` table) come from `prisma/migrations/20261208100000_profile_cv_fields/migration.sql`. It is written with `ADD COLUMN IF NOT EXISTS` / `CREATE TABLE IF NOT EXISTS`, so `npx prisma migrate deploy` applies it safely even on a database where it was run by hand before.
 
 ## Data sourcing
 
@@ -107,6 +113,27 @@ In short:
 
 **Keys** (all optional, in `.env`): `SERPER_API_KEY` for search, `DATA_GOV_IN_API_KEY` for the MCA register. Without them the engine still runs on guessed domains. Ollama must run locally for founder extraction; without it, domains, DNS and the MCA check still work.
 
+## Engine 3B: find more founders, then their emails
+
+The full design, costs and test results are in [docs/engine-3b.md](docs/engine-3b.md).
+
+```bash
+npm run engine:3b                          # every startup with a domain that has no email result yet
+npm run engine:3b -- --limit 10            # the first 10 of those
+npm run engine:3b -- --random 10           # 10 random ones
+npm run engine:3b -- --name "Krystelis"    # one by name
+npm run engine:3b -- --name "Krystelis" --force       # run again even if it has results
+npm run engine:3b -- --random 10 --skip-smtp          # no mailbox checks
+npm run engine:eval3b                      # founder precision and recall against engine/eval/gold3b.json
+```
+
+The **Find emails** button on `/startups/[id]` runs the same thing for one startup.
+
+1. **Stage 0, founders** (when a startup has no confirmed founder, or fewer than 2): up to 2 searches, read from the search API only; trusted news and accelerator pages if `robots.txt` allows; older copies of the site's About and Team pages from the Wayback Machine. Two independent sources (or one plus the company's own site) make a founder `confirmed`; one source makes them `likely`. At most 3 founders per startup.
+2. **Stage 1, emails**: addresses published on the site and in search results, the company's address pattern learned from real addresses, guesses from that pattern, a mailbox check (`RCPT TO`, never `DATA`: no email is ever sent), a catch-all test, and Gravatar. Each email gets high, medium or low confidence with its evidence; the app shows them as Verified, Probable and Guess. With no founder email, the best published company inbox (founders@, founder@, hello@, contact@, business@, info@) is saved instead.
+
+Mailbox checks from a home connection are often refused (many home IPs are on the Spamhaus block list); those answers are saved as `unknown`, never as valid. Reports go to `engine/output/reports/<startup>.3b.json` (git-ignored); emails are shown masked in the CLI.
+
 ## The flow: Upload, Profile, People, Emails, Tracker
 
 | Page | What happens |
@@ -116,7 +143,7 @@ In short:
 | `/upload/processing` | The real extraction steps appear in a terminal window as they finish, with a checklist and the elapsed time. On error: **Retry** or **Fill manually**. |
 | `/profile?verify=1` | The profile as a clean page: header, education timeline with grades, an experience table whose rows open to every bullet and its one-line summary, grouped skill keywords, and achievements / leadership one-liners. Every card has its own Edit. **Everything looks right** leads to one question card at a time (target role, sectors, city or remote, startup stage), only for answers that are missing, then **Finalize profile and find my people**. |
 | `/profile` | The same page later, with a preferences card and Edit everywhere. |
-| `/people` | Ranked founders: role, startup, city, where they were found (Company site / News / Search / Manual), score bar with a Strong / Good / Weak label, shared-fact chips, a one-line reason and an email badge. Filters: sector, label, has email. **Re-rank** runs matching again. |
+| `/people` | Ranked founders: role, startup, city, where they were found (Company site / Site data / Search / News / Archive / Accelerator / Manual, plus a "Likely" chip when only one source names them), score bar with a Strong / Good / Weak label, shared-fact chips, a one-line reason and an email badge (Verified / Probable / Guess / Company inbox). Filters: sector, label, has email. **Re-rank** runs matching again. |
 | `/people/[id]` | The founder profile with a "Why this match" table whose points add up to the score, and **Write email**. |
 | `/emails` | Drafts per founder (first email and 3 follow-ups). The first draft streams in from the local model. Edit, Regenerate, Save, Copy, and **Send test to myself**. |
 | `/tracker` | A board by status with counters (contacted, replied, reply rate, follow-ups due today), a status dropdown, **Mark replied**, **Write follow-up**, and a timeline drawer. |
@@ -184,9 +211,13 @@ npm run db:seed-demo -- --remove  # delete exactly those rows, with their matche
 
 They are marked with `sourceUrls: ["demo"]` and shown with a "Demo" badge. Startups are never changed.
 
+## Hosted demo
+
+The hosted copy (Vercel + Neon, free tier) runs with `NEXT_PUBLIC_DEMO_MODE=true`. Founder emails show masked (`po***@domain.com`), and Enrich, Find emails, CV extraction, email drafts and test sends are switched off with the note "AI features run locally — see README", because they need Ollama, the search keys and outgoing port 25, which Vercel blocks. Run the app locally (above) to use them. On Vercel, set `DATABASE_URL` (pooled) and `DIRECT_URL` (direct) to the Neon connection strings.
+
 ## Limitations so far
 
 - Scanned or image-only PDFs are rejected. There is no OCR.
-- The LLM runs locally through Ollama only. Extraction takes up to a minute on a laptop, and a hosted deployment would need its own Ollama server.
+- The LLM runs locally through Ollama only. Extraction takes about a minute on a laptop, and a hosted deployment would need its own Ollama server.
 - Single demo user, no login.
-- Projects, achievements, grades and job locations are extracted and kept in `CvUpload.llmFacts`, but they are not part of the saved profile, because the schema has no columns for them.
+- Mailbox checks from a home IP are mostly answered "unknown"; a small server with a clean IP and reverse DNS is needed for real verification.
