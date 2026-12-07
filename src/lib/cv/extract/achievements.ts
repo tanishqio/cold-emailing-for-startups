@@ -39,7 +39,24 @@ export async function extractAchievements(
   return rows.map((row, i) => {
     const line = answer?.summaries.length === rows.length ? answer.summaries[i]?.trim().replace(/\.$/, "") : null;
     // A summary ending in a stray number ("... (team lead) 6") is the model losing track: use the fallback.
-    const ok = !!line && groundedLine(line, row.text, 14) && !/\s\d+$/.test(line);
-    return { ...row, summary: ok ? line : firstWords(row.text.split(/[:;]\s/)[0], 12) };
+    // A summary that is only a label ("Research Work") says nothing either, and a summary may not add
+    // a role the line never says ("(team lead)", "(participant)").
+    const ok = !!line && groundedLine(line, row.text, 14) && !/\s\d+$/.test(line) && words(line) >= 4 && onlyOwnWords(line, row.text);
+    return { ...row, summary: ok ? line : fallbackSummary(row.text) };
   });
+}
+
+// Every word of 4+ letters in the summary is in the original line (plural or not).
+function onlyOwnWords(summary: string, source: string): boolean {
+  const own = source.toLowerCase();
+  return (summary.toLowerCase().match(/[a-z][a-z-]{3,}/g) ?? []).every((w) => own.includes(w.replace(/s$/, "")));
+}
+
+// "Research Work: Smart Monitoring System for Waste Management — IoT-based ..." keeps the label
+// and the first part after it: "Research Work: Smart Monitoring System for Waste Management".
+function fallbackSummary(text: string): string {
+  const [label, ...rest] = text.split(/:\s/);
+  const after = rest.join(": ").split(/\s[\u2013\u2014-]\s|;\s|,\s/)[0];
+  if (words(label) <= 4 && after) return firstWords(`${label}: ${after}`, 14);
+  return firstWords(label, 12);
 }

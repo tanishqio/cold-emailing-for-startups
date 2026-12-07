@@ -23,6 +23,8 @@ const INSTITUTION = /\b(university|institute|college|school|academy|vidyalaya|vi
 const DEGREE =
   /\b(b\.?\s?tech|m\.?\s?tech|b\.e\b\.?|m\.e\b\.?|b\.?sc|m\.?sc|bca|mca|bba|mba|ph\.?d|bachelor'?s?|master'?s?|diploma|doctorate|class\s+(x|xii|10|12)(th)?|10th|12th|ssc|hsc|cbse|icse|senior secondary|higher secondary|secondary)\b/i;
 const NOISE = /^(relevant )?coursework\b|^courses?\b|^thesis\b|^activities\b/i;
+const STRONG_DEGREE =
+  /\b(b\.?\s?tech|m\.?\s?tech|b\.e\b\.?|m\.e\b\.?|b\.?sc|m\.?sc|bca|mca|bba|mba|ph\.?d|bachelor'?s?|master'?s?|diploma|doctorate|class\s+(x|xii|10|12)(th)?|10th|12th)\b/i;
 
 function years(text: string): { startYear: number | null; endYear: number | null } {
   const range = findDateRange(text);
@@ -40,7 +42,10 @@ function splitEntries(lines: string[]): string[][] {
   for (const line of lines) {
     if (NOISE.test(line)) continue;
     const inst = INSTITUTION.test(line);
-    const deg = DEGREE.test(line);
+    // "St. Michael's Senior Secondary School" is a school name, not a degree: on a line that names
+    // an institution, "senior secondary" does not count, so the board line under it ("CBSE") stays
+    // in the same entry.
+    const deg = inst ? STRONG_DEGREE.test(line) : DEGREE.test(line);
     if (current.length > 0 && ((inst && hasInstitution) || (deg && hasDegree))) {
       entries.push(current);
       current = [];

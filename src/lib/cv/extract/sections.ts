@@ -49,6 +49,33 @@ function headingKind(line: string): SectionKind | null {
     .toLowerCase();
   if (!clean || clean.length > 45) return null;
   for (const [kind, pattern] of HEADINGS) if (pattern.test(clean)) return kind;
+  return looseHeadingKind(line.trim(), clean);
+}
+
+// Headings with other wording ("EXPERIENCE & INTERNSHIPS", "Research Work & Certifications",
+// "Work Experience / Internships"). Only short lines that look like a heading (all capitals,
+// or every word capitalised, no digits, no bullet) are matched by keyword, so a bullet or a
+// job title ("Research Intern at DRDO") is never mistaken for one.
+const LOOSE: [SectionKind, RegExp][] = [
+  ["experience", /\b(experiences?|internships?|employment|work history|industrial training)\b/],
+  ["projects", /\bprojects?\b/],
+  ["achievements", /\b(achievements?|awards?|honou?rs?|accomplishments?|certifications?|certificates?|research|publications?|papers?|patents?)\b/],
+  ["leadership", /\b(leadership|responsibilit(y|ies)|extra ?curricular|volunteer\w*|clubs?|societies)\b/],
+  ["skills", /\b(skills?|technologies|tools|tech stack)\b/],
+  ["education", /\b(education|academics?|qualifications?)\b/],
+];
+
+function looksLikeHeading(line: string): boolean {
+  const text = line.replace(/[:\s]+$/, "");
+  if (/\d|^[•\-*–]/.test(text) || text.split(/\s+/).length > 6) return false;
+  const letters = text.replace(/[^A-Za-z]/g, "");
+  if (letters.length >= 3 && letters === letters.toUpperCase()) return true;
+  return text.split(/\s+/).every((w) => /^([A-Z][a-z]*|and|&|of|\/|-|\+)$/.test(w));
+}
+
+function looseHeadingKind(line: string, clean: string): SectionKind | null {
+  if (!looksLikeHeading(line)) return null;
+  for (const [kind, pattern] of LOOSE) if (pattern.test(clean)) return kind;
   return null;
 }
 

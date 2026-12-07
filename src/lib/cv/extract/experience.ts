@@ -3,6 +3,7 @@ import { ungroundedTerms } from "@/lib/grounding";
 import { llmJson } from "@/lib/cv/extract/llm";
 import { findDateRange, hasDate, shortLine, toBlocks, toItems, words, type Block } from "@/lib/cv/extract/lines";
 import { appearsIn, tidy } from "@/lib/cv/extract/text";
+import { cityKey } from "@/lib/matching/places";
 
 // Experience: code splits the section into roles and keeps every bullet exactly as written.
 // Then one small model call per role reads company / title / location and writes a one-line
@@ -85,9 +86,30 @@ function codeCompanyTitle(header: string, dateText: string | null): { company: s
     .split(/\s+\|\s+|\s*\|\s*|,\s+|\s+[\u2013\u2014]\s+/)
     .map((p) => tidy(p.replace(/\[[^\]]*\]/g, "")))
     .filter((p) => /[a-z]/i.test(p));
-  const title = parts.find((p) => ROLE_WORDS.test(p)) ?? null;
-  const company = parts.find((p) => p !== title) ?? title ?? "Unknown company";
+  // "Defence Research and Development Organisation" has "Research" in it but is the company.
+  const title = parts.find((p) => ROLE_WORDS.test(p) && !ORG.test(p)) ?? parts.find((p) => ROLE_WORDS.test(p)) ?? null;
+  const company = parts.find((p) => p !== title && ORG.test(p)) ?? parts.find((p) => p !== title && !cityKey(p)) ?? title ?? "Unknown company";
   return { company, title };
+}
+
+// Words that mark an organisation's name, not a person's role.
+const ORG = /\b(organi[sz]ation|institute|university|college|labs?|laborator(y|ies)|ltd|limited|pvt|private|inc|llp|technologies|solutions|corporation|corp|centre|center|foundation|ministry|department|bank|school|academy|council|agency|society)\b|\([A-Z][A-Z\s&-]{1,}\)/i;
+
+// The model sometimes swaps company and title, or gives the city as the company
+// ("Bhopal" from "Indian Institute of ... (IISER), Bhopal"). Fix those from the header.
+function fixCompanyTitle(entry: ExperienceEntry, code: { company: string; title: string | null }) {
+  const looksOrg = (s: string | null) => !!s && ORG.test(s);
+  const looksRole = (s: string | null) => !!s && ROLE_WORDS.test(s) && !ORG.test(s);
+  if (looksOrg(entry.title) && !looksOrg(entry.company)) {
+    const oldCompany = entry.company;
+    entry.company = entry.title!;
+    entry.title = looksRole(oldCompany) ? oldCompany : code.title && !looksOrg(code.title) ? code.title : null;
+    if (!entry.location && cityKey(oldCompany)) entry.location = oldCompany;
+  }
+  if (cityKey(entry.company) && words(entry.company) <= 2 && code.company !== entry.company) {
+    if (!entry.location) entry.location = entry.company;
+    entry.company = code.company;
+  }
 }
 
 // Opening verbs a summary may use even when the bullet says it differently. "Led" and "Managed"
@@ -136,6 +158,7 @@ async function readRole(block: Block): Promise<ExperienceEntry> {
   if (answer.location && appearsIn(answer.location, headerText) && !appearsIn(answer.location, entry.company)) {
     entry.location = tidy(answer.location);
   }
+  fixCompanyTitle(entry, code);
   entry.employmentType ??= employmentType(`${entry.title ?? ""}`);
 
   // One summary per bullet, each grounded in its own bullet; otherwise that bullet's first words.
