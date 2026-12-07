@@ -5,7 +5,7 @@ export async function getFounder(id: string) {
   const founder = await db.founder.findUnique({
     where: { id },
     include: {
-      startup: { select: { id: true, name: true, domain: true, website: true } },
+      startup: { select: { id: true, name: true, domain: true, website: true, sector: true, city: true, stage: true, description: true } },
       education: { orderBy: { id: "asc" } },
       experience: { orderBy: { id: "asc" } },
       emails: PRIMARY_EMAIL_QUERY,

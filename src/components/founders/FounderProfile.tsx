@@ -1,10 +1,11 @@
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
-import { FounderBadge } from "@/components/FounderBadge";
 import { EmptyState } from "@/components/EmptyState";
 import { ExternalLink } from "@/components/ExternalLink";
 import { Section } from "@/components/Section";
 import type { FounderDetail } from "@/lib/startups/getFounder";
 
+// The founder's own facts: bio, experience, education, links, email and sources.
+// Every section has an empty state, because the engine often finds only a name and a role.
 export function FounderProfile({ founder }: { founder: FounderDetail }) {
   const links = [
     { label: "LinkedIn", url: founder.linkedinUrl },
@@ -13,20 +14,10 @@ export function FounderProfile({ founder }: { founder: FounderDetail }) {
   ].filter((link) => link.url);
 
   return (
-    <div className="space-y-4 text-sm">
-      <div>
-        <h1 className="text-2xl font-semibold">{founder.name}</h1>
-        <p className="text-gray-600">
-          {founder.role} at {founder.startup.name} <FounderBadge foundVia={founder.foundVia} confidence={founder.confidence} />
-        </p>
-        {(founder.location || founder.hometown) && (
-          <p className="text-gray-500">
-            {[founder.location, founder.hometown && `grew up in ${founder.hometown}`].filter(Boolean).join(" · ")}
-          </p>
-        )}
+    <div className="grid gap-6 text-sm md:grid-cols-2">
+      <div className="md:col-span-2">
+        <Section title="Bio">{founder.bio ? <p className="leading-relaxed">{founder.bio}</p> : <EmptyState>No bio found yet.</EmptyState>}</Section>
       </div>
-
-      <Section title="Bio">{founder.bio ? <p>{founder.bio}</p> : <EmptyState>No bio found yet.</EmptyState>}</Section>
 
       <Section title="Experience">
         {founder.experience.length === 0 ? (
@@ -38,7 +29,7 @@ export function FounderProfile({ founder }: { founder: FounderDetail }) {
                 {e.title ? `${e.title}, ` : ""}
                 {e.company}
               </div>
-              <div className="text-gray-600">{[e.startDate, e.endDate].filter(Boolean).join(" to ")}</div>
+              <div className="text-muted-foreground">{[e.startDate, e.endDate].filter(Boolean).join(" to ")}</div>
             </div>
           ))
         )}
@@ -51,7 +42,7 @@ export function FounderProfile({ founder }: { founder: FounderDetail }) {
           founder.education.map((e) => (
             <div key={e.id}>
               <div className="font-medium">{e.institution}</div>
-              <div className="text-gray-600">
+              <div className="text-muted-foreground">
                 {[e.degree, e.field].filter(Boolean).join(", ")}
                 {(e.startYear || e.endYear) && ` (${e.startYear ?? "?"} to ${e.endYear ?? "?"})`}
               </div>
@@ -60,54 +51,45 @@ export function FounderProfile({ founder }: { founder: FounderDetail }) {
         )}
       </Section>
 
-      <Section title="Interests">
-        {founder.interests.length === 0 ? (
-          <EmptyState>No interests found yet.</EmptyState>
-        ) : (
-          <p>{founder.interests.join(", ")}</p>
-        )}
-      </Section>
-
-      <Section title="Links">
-        {links.length === 0 ? (
-          <EmptyState>No public profiles found yet.</EmptyState>
-        ) : (
-          <ul className="space-y-1">
-            {links.map((link) => (
-              <li key={link.label}>
-                <span className="text-gray-500">{link.label}: </span>
-                <ExternalLink href={link.url} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
-
       <Section title="Email">
         {founder.primaryEmail ? (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="font-mono">{founder.primaryEmail.address}</span>
             <ConfidenceBadge confidence={founder.primaryEmail.confidence} />
-            <span className="text-gray-500">{founder.primaryEmail.status}</span>
+            <span className="text-muted-foreground">{founder.primaryEmail.status}</span>
           </div>
         ) : (
-          <EmptyState>No email found yet. Run the engine (Part 3).</EmptyState>
+          <EmptyState>No email found yet.</EmptyState>
         )}
+        <p className="text-xs text-muted-foreground">Shown for reference. This tool only sends test emails to you.</p>
       </Section>
 
-      <Section title="Sources">
-        {founder.sourceUrls.length === 0 ? (
-          <EmptyState>No source links yet.</EmptyState>
-        ) : (
-          <ul className="list-inside list-disc">
-            {founder.sourceUrls.map((url) => (
-              <li key={url}>
-                <ExternalLink href={url} />
-              </li>
-            ))}
-          </ul>
-        )}
+      <Section title="Links and interests">
+        {links.length === 0 && founder.interests.length === 0 && <EmptyState>No public profiles found yet.</EmptyState>}
+        {links.map((link) => (
+          <div key={link.label}>
+            <span className="text-muted-foreground">{link.label}: </span>
+            <ExternalLink href={link.url} />
+          </div>
+        ))}
+        {founder.interests.length > 0 && <p>Interests: {founder.interests.join(", ")}</p>}
       </Section>
+
+      <div className="md:col-span-2">
+        <Section title="Sources">
+          {founder.sourceUrls.length === 0 ? (
+            <EmptyState>No source links yet.</EmptyState>
+          ) : (
+            <ul className="space-y-1">
+              {founder.sourceUrls.map((url) => (
+                <li key={url}>
+                  <ExternalLink href={url} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+      </div>
     </div>
   );
 }

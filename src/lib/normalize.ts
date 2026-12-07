@@ -36,6 +36,11 @@ const INSTITUTION_ALIASES: Record<string, string> = {
   dtu: "delhi technological university",
   "delhi college of engineering": "delhi technological university",
   nsut: "netaji subhas university of technology",
+  ggsipu: "ggsipu",
+  ipu: "ggsipu",
+  "guru gobind singh indraprastha university": "ggsipu",
+  "guru gobind singh indraprastha university delhi": "ggsipu",
+  "guru gobind singh indraprastha university new delhi": "ggsipu",
 };
 
 const COMPANY_ALIASES: Record<string, string> = {

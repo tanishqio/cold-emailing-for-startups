@@ -1,15 +1,15 @@
 // Where a founder came from and how sure the engine is. "Likely" means one source only.
 const STYLES: Record<string, string> = {
-  confirmed: "bg-green-100 text-green-800",
-  likely: "bg-amber-100 text-amber-800",
-  manual: "bg-blue-100 text-blue-800",
+  confirmed: "border-green-500/20 bg-green-500/10 text-green-400",
+  likely: "border-amber-500/20 bg-amber-500/10 text-amber-300",
+  manual: "border-border bg-muted text-muted-foreground",
 };
 
 export function FounderBadge({ foundVia, confidence }: { foundVia: string | null; confidence: string | null }) {
   if (!confidence) return null;
   const label = confidence === "likely" ? "Likely" : confidence === "manual" ? "Added by hand" : "Confirmed";
   return (
-    <span className={`rounded px-1.5 py-0.5 text-xs ${STYLES[confidence] ?? "bg-gray-100 text-gray-700"}`}>
+    <span className={`rounded-full border px-2 py-0.5 text-xs ${STYLES[confidence] ?? "border-border bg-muted text-muted-foreground"}`}>
       {label}
       {foundVia && confidence !== "manual" ? ` · ${foundVia}` : ""}
     </span>

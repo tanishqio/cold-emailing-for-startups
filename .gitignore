@@ -46,3 +46,6 @@ next-env.d.ts
 
 # local database backups (pg_dump), never commit
 /backups/
+
+# matching cache (embeddings) and local scratch files
+/.cache/

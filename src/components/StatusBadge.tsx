@@ -1,10 +1,10 @@
 import type { StartupStatus } from "@/lib/startups/status";
 
 const STYLES: Record<StartupStatus, string> = {
-  imported: "bg-gray-100 text-gray-700",
-  domain_found: "bg-blue-100 text-blue-800",
-  enriched: "bg-amber-100 text-amber-800",
-  emails_found: "bg-green-100 text-green-800",
+  imported: "border border-border bg-muted text-muted-foreground",
+  domain_found: "border border-border bg-background text-foreground",
+  enriched: "border border-amber-500/20 bg-amber-500/10 text-amber-300",
+  emails_found: "border border-green-500/20 bg-green-500/10 text-green-400",
 };
 
 export const STATUS_LABELS: Record<StartupStatus, string> = {
@@ -16,7 +16,7 @@ export const STATUS_LABELS: Record<StartupStatus, string> = {
 
 export function StatusBadge({ status }: { status: StartupStatus }) {
   return (
-    <span className={`whitespace-nowrap rounded px-2 py-0.5 text-xs font-medium ${STYLES[status]}`}>
+    <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${STYLES[status]}`}>
       {STATUS_LABELS[status]}
     </span>
   );

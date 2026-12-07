@@ -15,7 +15,7 @@ export function FlagBadges({ flags }: { flags: string[] }) {
   return (
     <span className="inline-flex flex-wrap gap-1">
       {flags.map((flag) => (
-        <span key={flag} className="rounded bg-red-50 px-1.5 py-0.5 text-xs text-red-700">
+        <span key={flag} className="rounded-full border border-amber-500/20 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-300">
           {LABELS[flag] ?? flag}
         </span>
       ))}
