@@ -103,7 +103,9 @@ export function applyDiversity(sorted: Ranked[]): Ranked[] {
 
 export async function rankFounders(userId: string) {
   const profile = await getProfile(userId);
-  if (!profile) throw new NoProfileError("Add your background first.");
+  if (!profile) throw new NoProfileError("Upload your CV first.");
+  // Only a profile the user checked and finalized is used for ranking.
+  if (!profile.verifiedAt) throw new NoProfileError("Finalize your profile first.");
   const user = buildUserFacts(profile);
 
   const { candidates, fitMode } = await loadCandidates(user);

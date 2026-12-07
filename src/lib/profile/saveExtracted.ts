@@ -56,6 +56,9 @@ export async function saveExtractedProfile(
       data: cv.experience.map((e) => ({ ...e, profileId: profile.id, companyKey: companyKey(e.company) })),
     });
 
+    // Matches were ranked from the previous CV; they come back once the new profile is finalized.
+    await tx.match.deleteMany({ where: { userId } });
+
     await tx.userAchievement.deleteMany({ where: { profileId: profile.id } });
     await tx.userAchievement.createMany({
       data: cv.achievements.map((a, order) => ({ ...a, order, profileId: profile.id })),

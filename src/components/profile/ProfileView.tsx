@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
 import { AchievementsSection } from "@/components/profile/AchievementsSection";
 import { EducationSection } from "@/components/profile/EducationSection";
+import { FinalizeCard, SuccessCheck } from "@/components/profile/FinalizeCard";
 import { ExperienceSection } from "@/components/profile/ExperienceSection";
 import { HeaderSection } from "@/components/profile/HeaderSection";
 import { PreferencesSection } from "@/components/profile/PreferencesSection";
@@ -48,8 +49,8 @@ export function ProfileView() {
   const [verifiedAt, setVerifiedAt] = useState<string | null>(null);
   const [editing, setEditing] = useState(0); // cards in edit mode
   const [confirming, setConfirming] = useState(false);
-  // After "Everything looks right": the quick questions, one card at a time.
-  const [stage, setStage] = useState<"review" | "questions">("review");
+  // After "Everything looks right": the quick questions, then the finalize card, then success.
+  const [stage, setStage] = useState<"review" | "questions" | "success">("review");
 
   useEffect(() => {
     fetch("/api/profile")
@@ -85,12 +86,26 @@ export function ProfileView() {
     window.scrollTo({ top: 0 });
   }
 
+  // Saves everything with verifiedAt set (one transaction), ranks founders from the verified
+  // profile, shows the check once, then opens People.
   async function finalize(answers: Answers) {
     if (!profile) return;
     setConfirming(true);
     const saved = await postProfile({ ...profile, ...answers }, true);
-    setConfirming(false);
-    if (saved) router.push("/people");
+    if (!saved) {
+      setConfirming(false);
+      return;
+    }
+    setProfile(toForm(saved));
+    setStage("success");
+    // Rank while the check draws (at least 1.3 s, so the moment is seen once).
+    const [ranked] = await Promise.all([
+      fetch("/api/matches", { method: "POST" }).then((r) => r.json()).catch(() => null),
+      new Promise((resolve) => setTimeout(resolve, 1300)),
+    ]);
+    if (ranked?.count !== undefined) toast.success(`Ranked ${ranked.count} founders for you`);
+    router.push("/people");
+    router.refresh();
   }
 
   if (!profile) {
@@ -103,8 +118,25 @@ export function ProfileView() {
     );
   }
 
+  if (stage === "success") {
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-[620px] items-center justify-center">
+        <SuccessCheck title="Profile finalized" subtitle="Ranking founders who share something with you..." />
+      </div>
+    );
+  }
+
   if (stage === "questions") {
-    return <QuestionFlow profile={profile} onBack={() => setStage("review")} onFinish={finalize} />;
+    return (
+      <QuestionFlow
+        profile={profile}
+        onBack={() => setStage("review")}
+        onFinish={finalize}
+        finalCard={(answers, back) => (
+          <FinalizeCard profile={profile} answers={answers} onBack={back} onFinalize={() => finalize(answers)} busy={confirming} />
+        )}
+      />
+    );
   }
 
   const sections = [

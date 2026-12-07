@@ -16,7 +16,7 @@ import type { MatchItem } from "@/lib/matching/getMatches";
 import { SECTOR_OPTIONS } from "@/lib/profile/schema";
 import { cn } from "@/lib/utils";
 
-type Data = { matches: MatchItem[]; hasProfile: boolean; founderCount: number };
+type Data = { matches: MatchItem[]; hasProfile: boolean; verified: boolean; founderCount: number };
 
 const ALL = "all";
 
@@ -84,14 +84,29 @@ export function PeopleList() {
   if (!data.hasProfile) {
     return (
       <EmptyPanel
-        title="Add your background first"
+        title="Upload your CV first"
         action={
-          <Button asChild>
+          <Button asChild className="bg-brand text-white">
             <Link href="/upload">Upload your CV</Link>
           </Button>
         }
       >
-        Founders are ranked against your colleges, companies, skills and the three questions.
+        Founders are ranked against your colleges, companies, skills and a few quick answers.
+      </EmptyPanel>
+    );
+  }
+
+  if (!data.verified) {
+    return (
+      <EmptyPanel
+        title="Finalize your profile first"
+        action={
+          <Button asChild className="bg-brand text-white">
+            <Link href="/profile?verify=1">Check your profile</Link>
+          </Button>
+        }
+      >
+        Founders are ranked only from a profile you have checked. It takes a minute.
       </EmptyPanel>
     );
   }

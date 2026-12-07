@@ -4,17 +4,17 @@ import { listMatches } from "@/lib/matching/getMatches";
 import { NoProfileError, runMatching, smoothTopReasons } from "@/lib/matching/rank";
 import { db } from "@/lib/db";
 
-// GET /api/matches - the ranked founders for the demo user, plus whether a profile exists.
+// GET /api/matches - the ranked founders for the demo user, plus whether a (verified) profile exists.
 export async function GET() {
   await connection();
   try {
     const user = await getDemoUser();
     const [matches, profile, founderCount] = await Promise.all([
       listMatches(user.id),
-      db.userProfile.findUnique({ where: { userId: user.id }, select: { id: true } }),
+      db.userProfile.findUnique({ where: { userId: user.id }, select: { verifiedAt: true } }),
       db.founder.count(),
     ]);
-    return Response.json({ matches, hasProfile: !!profile, founderCount });
+    return Response.json({ matches, hasProfile: !!profile, verified: !!profile?.verifiedAt, founderCount });
   } catch (error) {
     console.error("Loading matches failed:", error);
     return Response.json({ error: "Could not load your matches." }, { status: 500 });
