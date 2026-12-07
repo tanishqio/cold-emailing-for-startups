@@ -3,7 +3,7 @@ import path from "node:path";
 import { EMBED_MODEL, embed } from "@/lib/ollama";
 import type { FitResult, UserFacts } from "@/lib/matching/types";
 
-// Skills ↔ startup fit, 0-20 points.
+// Skills to startup fit, 0-20 points.
 // Main mode: Ollama embeddings (nomic-embed-text) of the user's skills + interests vs. the startup's
 // description + sector + founder bios, compared with cosine similarity.
 // Fallback when Ollama or the model is not available: keyword overlap with a small synonym map.

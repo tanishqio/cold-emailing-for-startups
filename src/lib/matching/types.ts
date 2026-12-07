@@ -14,7 +14,7 @@ export type UserFacts = {
   remoteOk: boolean;
 };
 
-// Skills ↔ startup fit, worked out per startup before scoring (see fit.ts).
+// Skills to startup fit, worked out per startup before scoring (see fit.ts).
 export type FitResult = {
   points: number; // 0-20
   mode: "embeddings" | "keywords" | "no_text";

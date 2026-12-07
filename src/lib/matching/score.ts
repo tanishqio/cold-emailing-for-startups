@@ -9,7 +9,7 @@ import type { Breakdown, FounderCandidate, MatchLabel, ScoreResult, SharedFact, 
 // | Signal                | Points | Rule                                                    |
 // | Same college          | 25     | same institution key; 20, +5 if the years overlap       |
 // | Same past company     | 20     | same company key                                        |
-// | Skills ↔ startup fit  | 20     | embeddings or keyword overlap (fit.ts)                  |
+// | Skills to startup fit  | 20     | embeddings or keyword overlap (fit.ts)                  |
 // | Sector match          | 15     | exact 15, related 8                                     |
 // | Role fit              | 10     | SDE/AI/Data: CTO 10, CEO 6. Product: CEO 10             |
 // | Location              | 5      | same city 5, remote OK 3                                |
@@ -114,7 +114,7 @@ export function scoreFounder(user: UserFacts, founder: FounderCandidate): ScoreR
     break;
   }
 
-  // Skills ↔ startup fit (computed in fit.ts), plus up to 3 skills found in the startup's text.
+  // Skills to startup fit (computed in fit.ts), plus up to 3 skills found in the startup's text.
   breakdown.skills = Math.min(WEIGHTS.skills, founder.fit.points);
   for (const m of founder.fit.matchedSkills.slice(0, 3)) {
     sharedFacts.push({

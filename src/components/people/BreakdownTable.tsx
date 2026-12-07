@@ -21,7 +21,7 @@ export function BreakdownTable({ match }: { match: MatchItem }) {
     },
     { label: "Same past company", points: b.company, max: 20, detail: company ? company.label : "No shared company found" },
     {
-      label: "Skills ↔ startup fit",
+      label: "Skills to startup fit",
       points: b.skills,
       max: 20,
       detail: `${match.fitMode === "embeddings" ? "Embedding similarity" : match.fitMode === "keywords" ? "Keyword overlap" : "No startup text yet"}${skills.length ? ` · ${skills.join(", ")}` : ""}`,
