@@ -3,7 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FileDropzone } from "@/components/upload/FileDropzone";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { BorderBeam } from "@/components/ui/border-beam";
@@ -13,6 +13,11 @@ import { setPendingCv } from "@/lib/cv/pendingUpload";
 export function UploadCard() {
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
+
+  // Load the local model while the user picks a file (fire and forget).
+  useEffect(() => {
+    fetch("/api/cv/warmup", { method: "POST" }).catch(() => undefined);
+  }, []);
 
   function start() {
     if (!file) return;
