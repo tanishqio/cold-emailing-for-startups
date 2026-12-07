@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
       { source: "/onboarding", destination: "/upload", permanent: false },
       { source: "/background", destination: "/profile", permanent: false },
       { source: "/founders/:id", destination: "/people/:id", permanent: false },
+      // The new landing page was previewed at /landing-v2 before it became the main page.
+      { source: "/landing-v2", destination: "/", permanent: false },
     ];
   },
 };

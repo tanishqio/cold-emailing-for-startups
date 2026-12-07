@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   description: "Cold emails to Indian startup founders, built from your CV",
 };
 
-// The landing page (app/page.tsx) is full width; every other page gets the app shell
+// The landing page (app/(landing)/page.tsx, with the old one kept at /landing-v1) is full width; every other page gets the app shell
 // from app/(app)/layout.tsx or app/startups/layout.tsx.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

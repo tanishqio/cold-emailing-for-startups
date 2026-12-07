@@ -1,0 +1,43 @@
+/* Styles for the landing page (/) only. Every selector is under .lv2, so no other page changes. */
+
+.lv2 {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  color: #0a0a0a;
+  background: #0a0a0a;
+}
+
+/* Headings, numbers, the marquee. */
+.lv2 .lv2-display {
+  font-family: var(--font-display), Arial, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Buttons and globe chips. */
+.lv2 .lv2-mono {
+  font-family: var(--font-lv2-mono), ui-monospace, monospace;
+}
+
+/* Endless marquee: two identical copies, the track moves by exactly one copy. */
+.lv2 .lv2-track {
+  animation: lv2-marquee 30s linear infinite;
+}
+.lv2 .lv2-marquee:hover .lv2-track,
+.lv2 .lv2-marquee:focus-within .lv2-track {
+  animation-play-state: paused;
+}
+@keyframes lv2-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv2 .lv2-track {
+    animation: none;
+  }
+}

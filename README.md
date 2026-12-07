@@ -138,7 +138,8 @@ Mailbox checks from a home connection are often refused (many home IPs are on th
 
 | Page | What happens |
 |---|---|
-| `/` | Landing page. |
+| `/` | Landing page (globe hero, numbers, footer). |
+| `/landing-v1` | The previous landing page, kept as a backup. |
 | `/upload` | Drop in a PDF (or **Fill manually instead**). |
 | `/upload/processing` | The real extraction steps appear in a terminal window as they finish, with a checklist and the elapsed time. On error: **Retry** or **Fill manually**. |
 | `/profile?verify=1` | The profile as a clean page: header, education timeline with grades, an experience table whose rows open to every bullet and its one-line summary, grouped skill keywords, and achievements / leadership one-liners. Every card has its own Edit. **Everything looks right** leads to one question card at a time (target role, sectors, city or remote, startup stage), only for answers that are missing, then **Finalize profile and find my people**. |
