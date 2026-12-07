@@ -89,8 +89,8 @@ or deleted.
 **Scoring (as in the plan).**
 - **High**: published with a source (E1/E2/E5), or SMTP 250 on a non-catch-all domain
   with the pattern confirmed by at least one real address.
-- **Medium**: SMTP 250 with an unconfirmed pattern, or a pattern seen in 2+ real
-  addresses plus a Gravatar hit on a catch-all (or unverifiable) domain.
+- **Medium**: SMTP 250 with an unconfirmed pattern, or a Gravatar account for the exact
+  address on a catch-all (or unverifiable) domain.
 - **Low**: the best guess on a catch-all domain, or when SMTP could not tell.
 - **Cap**: a likely founder's email is at most medium.
 

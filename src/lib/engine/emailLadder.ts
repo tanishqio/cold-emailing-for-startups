@@ -236,9 +236,11 @@ function score(
     c.reasons.push("SMTP 550: mailbox does not exist");
   } else {
     c.status = e.isCatchAll ? "catch_all" : "unknown";
-    const strong = e.learned.examples >= 2 && patternConfirmed && e.gravatar === true;
+    // A Gravatar account for this exact address means someone really uses it, which
+    // a catch-all or blocked server cannot tell us. That alone is enough for medium.
+    const strong = e.gravatar === true;
     c.confidence = strong ? "medium" : "low";
-    c.reasons.push(strong ? "pattern seen in 2+ real addresses and a Gravatar hit" : e.isCatchAll ? "best guess on a catch-all domain" : "best guess, SMTP could not tell");
+    c.reasons.push(strong ? `Gravatar account exists for this address${patternConfirmed ? ", and it fits the domain's pattern" : ""}` : e.isCatchAll ? "best guess on a catch-all domain" : "best guess, SMTP could not tell");
   }
   if (e.likely && c.confidence === "high") {
     c.confidence = "medium";
