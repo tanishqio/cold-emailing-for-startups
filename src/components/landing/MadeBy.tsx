@@ -21,7 +21,7 @@ export function MadeBy() {
         <HoverCardTrigger asChild>
           <button
             type="button"
-            className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+            className="font-medium text-foreground underline decoration-zinc-400 decoration-1 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:decoration-foreground focus-visible:outline-none"
             aria-expanded={open}
             onPointerDown={(e) => {
               touch.current = e.pointerType !== "mouse";

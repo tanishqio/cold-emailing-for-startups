@@ -86,7 +86,7 @@ export function Landing({ startupCount }: { startupCount: ReactNode }) {
             <Link href="/upload">Start with your CV</Link>
           </Button>
         </div>
-        <p className="pt-6 text-[clamp(5rem,22vw,20rem)] leading-[0.8] font-semibold tracking-[-0.06em] select-none">Proofr</p>
+        <p className="pt-6 text-[clamp(2.75rem,11.5vw,11rem)] leading-[0.85] font-semibold tracking-[-0.06em] whitespace-nowrap select-none">Tanishq Bhakar</p>
         <MadeBy />
       </footer>
     </div>
