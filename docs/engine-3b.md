@@ -147,9 +147,12 @@ Hand-checked founders are in `engine/eval/gold3b.json` (names only).
 | --- | --- | --- | --- |
 | site | 2 | 0 | 100% |
 | schema | 1 | 0 | 100% |
-| search | 2 | 0 | 100% |
-| All | 5 | 0 | 100%, recall 42% (5 of 12 known founders) |
+| search | 3 | 0 | 100% |
+| All | 6 | 0 | 100%, recall 55% (6 of 11 known founders) |
 
+Search found WaterScience's co-founder Pavithra Rao after the "fewer than 2 founders"
+fix. Qneuro's gold entry first named the founder of Qneuro Inc (qneuro.com, US), a
+different company from QNeuroAI (qneuroai.com); it was corrected to no known founder.
 One more search founder (DataTroops) could not be confirmed from an open page and is
 not scored. Emails on the same 10: high 1, medium 2, low 3, company inbox only 4; 2
 catch-all domains; 32 SMTP answers were "unknown", mostly Spamhaus blocks.
