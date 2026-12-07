@@ -2,7 +2,6 @@ import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import type { DnsInfo } from "@/lib/engine/dnsCheck";
 import type { CompanyFacts, FounderFact } from "@/lib/engine/extractFounders";
-import type { DomainMethod } from "@/lib/engine/findDomain";
 import { companyKey, institutionKey } from "@/lib/normalize";
 
 export type SaveInput = {
@@ -10,15 +9,16 @@ export type SaveInput = {
   force: boolean;
   domain: string | null;
   website: string | null;
-  method: DomainMethod | null;
-  evidence: string | null;
+  evidenceUrl: string | null; // the confirmed homepage
+  labels: string[]; // "engine: ..." and "mca: ..." notes for the sources list
   dns: DnsInfo | null;
   facts: CompanyFacts | null;
   country: string | null;
   flags: string[];
 };
 
-const METHOD_LABEL = "engine: domain via ";
+// Notes written by the engine; replaced on every run, unlike real source URLs.
+const ENGINE_LABEL_RE = /^(engine|mca): /;
 
 // All writes for one startup in one transaction. A field that already has a value
 // counts as hand-edited and is kept, unless force is set. Nothing is ever set to null.
@@ -44,9 +44,9 @@ export async function saveStartup(input: SaveInput): Promise<{ flags: string[] }
     }
     const usesFoundDomain = domain !== null && domain === input.domain;
 
-    const sources = startup.sourceUrls.filter((s) => !(input.method && s.startsWith(METHOD_LABEL)));
-    if (input.method && usesFoundDomain) sources.push(METHOD_LABEL + input.method);
-    if (input.evidence && usesFoundDomain) sources.push(input.evidence);
+    const sources = startup.sourceUrls.filter((s) => !ENGINE_LABEL_RE.test(s));
+    sources.push(...input.labels);
+    if (input.evidenceUrl && usesFoundDomain) sources.push(input.evidenceUrl);
 
     await tx.startup.update({
       where: { id: startup.id },

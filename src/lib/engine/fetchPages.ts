@@ -21,13 +21,20 @@ const PATHS = [
 const LINK_TEXT_RE = /about|team|company|contact|careers/i;
 const MAX_EXTRA_PAGES = 6;
 
-// Fetches the pages that usually name founders and list emails.
-export async function fetchPages(website: string): Promise<Page[]> {
+// Fetches the pages that usually name founders and list emails. Pages already
+// loaded while checking the domain are reused, not requested again.
+export async function fetchPages(website: string, known: Page[] = []): Promise<Page[]> {
   const origin = new URL(website).origin;
   const pages: Page[] = [];
   const requested = new Set<string>();
   const keptUrls = new Set<string>();
   const keptTexts = new Set<string>();
+  for (const page of known) {
+    requested.add(page.url);
+    keptUrls.add(page.url);
+    keptTexts.add(page.text);
+    pages.push(page);
+  }
 
   const add = async (url: string) => {
     if (requested.has(url)) return;
@@ -43,8 +50,8 @@ export async function fetchPages(website: string): Promise<Page[]> {
 
   // Fetch the homepage first and use its final address (after any redirect to
   // www. or https) for the other paths, so each path costs one request.
-  await add(origin + "/");
-  const home = pages[0];
+  if (!pages.some((p) => new URL(p.url).pathname === "/")) await add(origin + "/");
+  const home = pages.find((p) => new URL(p.url).pathname === "/");
   const base = home ? new URL(home.url).origin : origin;
   for (const path of PATHS.slice(1)) await add(base + path);
 

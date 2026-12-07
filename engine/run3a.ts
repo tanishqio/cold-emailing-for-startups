@@ -2,6 +2,7 @@
 //   npm run engine:3a -- [--limit 60] [--random 10] [--name "Krystelis"] [--force]
 import { db } from "@/lib/db";
 import { enrichStartup, type EnrichResult } from "@/lib/engine/enrichStartup";
+import { mcaRequestCount } from "@/lib/engine/mca";
 
 type Args = { limit: number; random: number | null; names: string[]; force: boolean };
 
@@ -53,9 +54,15 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 function logLine(i: number, total: number, r: EnrichResult) {
-  const domain = r.domain ? `${r.domain} (${r.method})` : "no domain";
+  const domain =
+    r.decision === "needs_review"
+      ? `needs review (${r.reviewCandidates.map((c) => `${c.domain} ${c.score}`).join(", ")})`
+      : r.domain
+        ? `${r.domain} (${r.method}${r.score !== null ? `, score ${r.score}` : ""})`
+        : "no domain";
   const llm = r.llm === "ok" ? `${r.founders.length} founders` : `founders ${r.llm}${r.llmReason ? `: ${r.llmReason}` : ""}`;
-  const parts = [domain, `${r.pagesFetched} pages`, llm, `${r.emailsOnSite} email on site`, r.provider ?? "no MX", ...(r.flags.length ? [r.flags.join(",")] : [])];
+  const mca = r.mca ? `MCA ${r.mca.via === "name_guess" ? "name match" : "verified"} (${r.mca.state})` : "no MCA match";
+  const parts = [domain, `${r.pagesFetched} pages`, llm, `${r.emailsOnSite} email on site`, r.provider ?? "no MX", mca, `country ${r.country ?? "?"}`, ...(r.flags.length ? [r.flags.join(",")] : [])];
   console.log(`[${i}/${total}] ${r.name} -> ${parts.join(" | ")}`);
 }
 
@@ -114,6 +121,8 @@ async function main() {
   console.log(`Ambiguous name:     ${flags.ambiguous_name ?? 0}`);
   console.log(`Not India:          ${flags.not_india ?? 0}`);
   console.log(`JS-only site:       ${flags.js_only_site ?? 0}`);
+  console.log(`Needs review:       ${flags.needs_review ?? 0}`);
+  console.log(`MCA verified:       ${results.filter((r) => r.mca && r.mca.via !== "name_guess").length} (name-only matches: ${results.filter((r) => r.mca?.via === "name_guess").length}, register lookups: ${mcaRequestCount()})`);
   console.log(`Founders found:     ${founders}`);
   console.log(`Startups, 0 founders: ${results.filter((r) => r.founders.length === 0).length}`);
   console.log(`Searches used:      ${searches}`);
