@@ -1,0 +1,24 @@
+{
+  "about": "Hand-checked answers for engine 3A. Each entry was verified by opening the site and its pages by hand. domain: every acceptable official domain. wrongDomains: domains that are known to be a different company. founders: the full list of founders the company's OWN site names ([] = the site names none). wrongFounders: names the engine must never attach. Leave a field out when it is unknown.",
+  "startups": [
+    { "name": "Krystelis", "domain": ["krystelis.com"], "founders": ["Pooja Phogat", "Stuart Donald"], "note": "both named on /about-us" },
+    { "name": "City Greens", "domain": ["citygreens.ai"], "founders": ["Gaurav Narang", "Shwaita Uniyal", "Rahul Indorkar"], "note": "all three on /about" },
+    { "name": "Impacto Digifin", "domain": ["impactodigifin.com"], "founders": ["Nageswara Rao Korlepara"], "note": "Managing Director & CEO on /aboutus" },
+    { "name": "Ridecell", "domain": ["ridecell.com"], "founders": ["Aarjav Trivedi", "ArunKumar Elangovan"], "note": "named on /careers; US headquarters" },
+    { "name": "WaterScience", "domain": ["waterscience.in"], "founders": ["Mohammed Iqbal", "Sudeep Nadukkandy"], "note": "on /pages/team-2" },
+    { "name": "Vaani AI", "domain": ["vaanivoice.ai", "vaaniai.io"], "note": "two different companies use this name; either is defensible" },
+    { "name": "Wayam", "domain": ["wayam.ai"], "founders": [], "note": "no page names a founder" },
+    { "name": "Zuperr", "domain": ["zuperr.co"], "founders": [], "note": "coming-soon page" },
+    { "name": "Infusyx", "domain": ["infusyx.com"], "founders": [], "india": true, "note": "INFUSYX SERVICES PRIVATE LIMITED in MCA (Maharashtra)" },
+    { "name": "Dxora", "domain": ["dxora.com"], "founders": ["Chirag Bavaria"], "note": "JavaScript-only site; its own schema.org data names Chirag Bavaria (CTO) as founder" },
+    { "name": "EvolvSphere", "domain": ["evolvsphere.in"], "founders": [] },
+    { "name": "Nostavia", "domain": ["nostaviahealth.com"], "founders": [], "note": "JavaScript-only site; the domain is not guessable from the name" },
+    { "name": "Infergent Labs", "domain": ["infergent.com"], "india": true, "note": "INFERGENT LABS PRIVATE LIMITED in MCA (Karnataka)" },
+    { "name": "Oblytech", "domain": ["oblytech.com"] },
+    { "name": "GoKwik", "domain": ["gokwik.co"], "india": true, "note": "CIN U72900DL2020PTC373705 on the homepage" },
+    { "name": "Alchemyst AI", "domain": ["getalchemystai.com", "alchemystai.co.uk"], "founders": ["Uttaran Nayak"], "note": "CEO listed on alchemystai.co.uk/about-us" },
+    { "name": "Swish", "domain": ["justswish.in"], "wrongDomains": ["swish.com"], "note": "justswish.in: 10-minute food delivery started in Bengaluru in 2024; swish.com is the Swedish payments app" },
+    { "name": "Sergent", "wrongDomains": ["sergent.ai"], "wrongFounders": ["Nirjhar Nigam"], "note": "sergent.ai is a French consultancy; the name came from a research paper" },
+    { "name": "On Demand Experts", "wrongFounders": ["Solvecube"], "note": "Solvecube is another company" }
+  ]
+}
