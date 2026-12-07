@@ -58,7 +58,7 @@ Rules:
 - Use null for unknown values and empty arrays for unknown lists.`;
 
 const MAX_PAGE_CHARS = 6000;
-const FOUNDER_ROLE_RE = /\b(co ?founder|founder|founding|ceo|cto|coo|cfo|cpo|chief [a-z]+ officer|managing director|president|chairman|chairperson)\b/;
+export const FOUNDER_ROLE_RE = /\b(co ?founder|founder|founding|ceo|cto|coo|cfo|cpo|chief [a-z]+ officer|managing director|president|chairman|chairperson)\b/;
 const LIKELY_FOUNDER_PAGE_RE = /about|team|founder|company|leadership|people|story/i;
 const FOUNDER_MENTION_RE = /co-?founder|founder|\bceo\b/i;
 // How far after a founder's name their own facts can be (stops earlier at the next founder's name).
@@ -221,21 +221,21 @@ function clean(value: string | null): string | null {
 }
 
 // "Infusyx Services Private Limited" is the company, not a founder.
-function looksLikeCompany(name: string, companyName: string): boolean {
+export function looksLikeCompany(name: string, companyName: string): boolean {
   const n = norm(name);
   return n.includes(norm(companyName)) || /\b(private|limited|pvt|ltd|llp|inc|technologies|solutions)\b/.test(n);
 }
 
 // A person's name: 1 to 5 words of letters, no digits or brackets, and not a
 // college or a phrase like "IIM alumni" (small models sometimes put those in name).
-function looksLikePerson(name: string): boolean {
+export function looksLikePerson(name: string): boolean {
   const plainWords = /^\p{L}[\p{L}.'-]*(\s+\p{L}[\p{L}.'-]*){0,4}$/u.test(name);
   const institution = /\b(iit|iim|nit|bits|university|college|institute|school|alumni|team|founders?)\b/i.test(name);
   return plainWords && !institution && name.includes(" ");
 }
 
 // "Dr Pooja Phogat" -> "Pooja Phogat": titles would spoil email patterns in 3B.
-function withoutTitle(name: string): string {
+export function withoutTitle(name: string): string {
   return name.trim().replace(/^(dr|mr|mrs|ms|prof)\.?\s+/i, "");
 }
 
@@ -250,6 +250,6 @@ function titleWords(value: string): string {
 }
 
 // Lowercase, punctuation to spaces, single spaces: "Pooja  Phogat," -> "pooja phogat"
-function norm(value: string): string {
+export function norm(value: string): string {
   return value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
