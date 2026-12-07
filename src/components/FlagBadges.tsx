@@ -7,6 +7,7 @@ const LABELS: Record<string, string> = {
   no_dns: "no DNS",
   site_unreachable: "site unreachable",
   domain_taken: "domain taken",
+  needs_review: "needs review",
 };
 
 export function FlagBadges({ flags }: { flags: string[] }) {
