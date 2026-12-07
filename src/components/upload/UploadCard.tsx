@@ -9,7 +9,7 @@ import { BlurFade } from "@/components/ui/blur-fade";
 import { Button } from "@/components/ui/button";
 import { setPendingCv } from "@/lib/cv/pendingUpload";
 import { DemoNote } from "@/components/DemoNote";
-import { DEMO_MODE } from "@/lib/demoMode";
+import { AI_OFF } from "@/lib/demoMode";
 
 export function UploadCard() {
   const router = useRouter();
@@ -17,11 +17,11 @@ export function UploadCard() {
 
   // Load the local model while the user picks a file (fire and forget).
   useEffect(() => {
-    if (!DEMO_MODE) fetch("/api/cv/warmup", { method: "POST" }).catch(() => undefined);
+    if (!AI_OFF) fetch("/api/cv/warmup", { method: "POST" }).catch(() => undefined);
   }, []);
 
   function start() {
-    if (!file || DEMO_MODE) return;
+    if (!file || AI_OFF) return;
     setPendingCv(file);
     router.push("/upload/processing");
   }
@@ -42,12 +42,12 @@ export function UploadCard() {
       <BlurFade delay={0.14} className="flex flex-col items-center gap-4">
         <Button
           onClick={start}
-          disabled={!file || DEMO_MODE}
+          disabled={!file || AI_OFF}
           className="h-11 w-full gap-2 rounded-full bg-foreground text-sm font-medium text-background hover:bg-foreground/85 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Upload and extract <ArrowRight className="size-4" />
         </Button>
-        <DemoNote className="text-center" />
+        <DemoNote ai className="text-center" />
         <Link href="/profile?verify=1" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
           Fill manually instead
         </Link>

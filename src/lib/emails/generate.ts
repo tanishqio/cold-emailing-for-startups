@@ -14,10 +14,10 @@ import {
 } from "@/lib/emails/template";
 import { ungroundedTerms } from "@/lib/grounding";
 import type { SharedFact } from "@/lib/matching/types";
-import { CHAT_MODEL, chat, chatStream, type ChatMessage } from "@/lib/ollama";
+import { CHAT_MODEL, chat, chatStream, type ChatMessage } from "@/lib/llm";
 import { followUpNumber, type DraftKind } from "@/lib/outreach/status";
 
-// Writes one email with the local model:
+// Writes one email with the chat model (Ollama locally, Groq when hosted; see lib/llm.ts):
 // draft from the facts (template.ts) -> the model rewords the opening, pointers and fit line ->
 // JSON {subject, body} (zod) -> the fixed lines are put back from code -> checks -> one retry ->
 // the template email if it still fails.
@@ -32,7 +32,7 @@ export type PreviousEmail = { subject: string; body: string; factsUsed: SharedFa
 
 export type GeneratedEmail = EmailText & {
   factsUsed: SharedFact[];
-  model: string; // the Ollama model, or "template"
+  model: string; // the chat model, or "template"
   problems: string[]; // why the model's drafts were rejected (empty when the first one passed)
 };
 
@@ -208,10 +208,16 @@ export function dropFlattery(body: string): string {
 function parseEmail(raw: string): EmailText | null {
   try {
     const parsed = emailSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? { subject: parsed.data.subject, body: dropFlattery(parsed.data.body) } : null;
+    if (!parsed.success) return null;
+    return { subject: plainHyphens(parsed.data.subject), body: dropFlattery(plainHyphens(parsed.data.body)) };
   } catch {
     return null;
   }
+}
+
+// Some models write "AI‑powered" with a Unicode hyphen (U+2010/U+2011); the input uses "-".
+function plainHyphens(text: string): string {
+  return text.replace(/[\u2010\u2011]/g, "-");
 }
 
 function finish(email: EmailText, ctx: EmailContext, model: string, problems: string[]): GeneratedEmail {
@@ -240,8 +246,8 @@ export async function generateEmail(
         raw = await chat(messages, { format: EMAIL_JSON_SCHEMA, temperature: 0.2 });
       }
     } catch (error) {
-      console.warn(`[emails] Ollama unavailable (${(error as Error).message}), using the template`);
-      problems.push("the local model is not available");
+      console.warn(`[emails] model unavailable (${(error as Error).message}), using the template`);
+      problems.push("the model is not available");
       break;
     }
 

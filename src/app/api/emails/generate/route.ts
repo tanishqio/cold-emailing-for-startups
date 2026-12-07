@@ -4,7 +4,7 @@ import { EmailContextError, loadEmailContext } from "@/lib/emails/context";
 import { previousEmail, saveGeneratedDraft } from "@/lib/emails/drafts";
 import { generateEmail } from "@/lib/emails/generate";
 import { DRAFT_KINDS } from "@/lib/outreach/status";
-import { demoBlocked } from "@/lib/demoMode";
+import { aiBlocked } from "@/lib/demoMode";
 
 const bodySchema = z.object({
   founderId: z.string().min(1).max(50),
@@ -15,8 +15,10 @@ const bodySchema = z.object({
 //   {"type":"token","text":"..."}   the model's raw output as it writes (the page shows it live)
 //   {"type":"done","draft":{...},"problems":[...]}   the checked, saved draft
 //   {"type":"error","error":"..."}
+export const maxDuration = 300;
+
 export async function POST(request: Request) {
-  const blocked = demoBlocked();
+  const blocked = aiBlocked();
   if (blocked) return blocked;
   let input: z.infer<typeof bodySchema>;
   try {

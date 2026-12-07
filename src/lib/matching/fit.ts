@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { EMBED_MODEL, embed } from "@/lib/ollama";
+import { EMBED_MODEL, embed } from "@/lib/llm";
 import type { FitResult, UserFacts } from "@/lib/matching/types";
 
 // Skills to startup fit, 0-20 points.

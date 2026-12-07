@@ -48,7 +48,7 @@ export function PeopleList() {
       const body = await r.json();
       if (!r.ok) throw new Error(body.error ?? "Could not rank founders.");
       toast.success(`Re-ranked ${body.count} founders`, {
-        description: body.fitMode === "embeddings" ? "Skills fit from local embeddings." : "Skills fit from keyword overlap (Ollama off).",
+        description: body.fitMode === "embeddings" ? "Skills fit from local embeddings." : "Skills fit from keyword overlap (no embedding model).",
       });
       load();
     } catch (e) {

@@ -1,9 +1,9 @@
 import type { z } from "zod";
 import { toJSONSchema } from "zod";
-import { chat } from "@/lib/ollama";
+import { chat } from "@/lib/llm";
 
 // One small, focused model call that must answer with JSON matching `schema`.
-// Returns null when Ollama is down, slow, or the answer is not valid; callers then use their code result.
+// Returns null when the model (Ollama or Groq, see lib/llm.ts) is down, slow, or the answer is not valid; callers then use their code result.
 export async function llmJson<T extends z.ZodType>(
   schema: T,
   system: string,

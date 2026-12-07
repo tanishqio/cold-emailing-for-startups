@@ -1,11 +1,13 @@
-import { CHAT_MODEL, OLLAMA_BASE_URL } from "@/lib/ollama";
-import { demoBlocked } from "@/lib/demoMode";
+import { CHAT_MODEL, OLLAMA_BASE_URL, PROVIDER } from "@/lib/llm";
+import { aiBlocked } from "@/lib/demoMode";
 
 // POST /api/cv/warmup - called when the upload page opens. A request with no prompt makes Ollama
 // load the model into memory, so the first extraction step does not wait 10-20 s for it.
+// A hosted model (Groq) needs no warm-up.
 export async function POST() {
-  const blocked = demoBlocked();
+  const blocked = aiBlocked();
   if (blocked) return blocked;
+  if (PROVIDER !== "ollama") return Response.json({ ok: true });
   try {
     await fetch(`${OLLAMA_BASE_URL}/api/generate`, {
       method: "POST",

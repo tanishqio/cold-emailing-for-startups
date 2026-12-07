@@ -9,7 +9,7 @@ import { EmailBadge, FactChip, FounderSourceBadge } from "@/components/badges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { DEMO_MODE } from "@/lib/demoMode";
+import { AI_OFF, DEMO_MODE } from "@/lib/demoMode";
 import type { ShownEmail } from "@/lib/emailLabel";
 import type { DraftView } from "@/lib/emails/drafts";
 import { partialJsonString } from "@/lib/emails/partialJson";
@@ -238,10 +238,10 @@ export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, te
               ? "No email yet. It is written from the facts you share with this founder."
               : "A shorter, polite follow-up that adds one new detail."}
           </p>
-          <Button onClick={() => generate(kind)} disabled={DEMO_MODE}>
+          <Button onClick={() => generate(kind)} disabled={AI_OFF}>
             <Sparkles /> Write {kind === "initial" ? "email" : DRAFT_KIND_LABELS[kind].split(" (")[0].toLowerCase()}
           </Button>
-          <DemoNote />
+          <DemoNote ai />
         </div>
       ) : (
         <div className="space-y-4 rounded-xl border border-border bg-card p-6">
@@ -286,7 +286,7 @@ export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, te
           )}
 
           <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
-            <Button variant="outline" onClick={() => generate(kind)} disabled={DEMO_MODE || streaming || busy !== null}>
+            <Button variant="outline" onClick={() => generate(kind)} disabled={AI_OFF || streaming || busy !== null}>
               {streaming ? <Loader2 className="animate-spin" /> : <RefreshCw />} Regenerate
             </Button>
             <Button variant="outline" onClick={() => save()} disabled={!dirty || streaming || busy !== null}>

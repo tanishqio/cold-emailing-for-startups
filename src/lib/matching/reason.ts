@@ -1,5 +1,5 @@
 import { ungroundedTerms } from "@/lib/grounding";
-import { chat } from "@/lib/ollama";
+import { chat } from "@/lib/llm";
 import { displayTerm } from "@/lib/matching/display";
 import { founderRoleKind } from "@/lib/matching/roles";
 import type { SharedFact, UserFacts } from "@/lib/matching/types";

@@ -3,9 +3,9 @@ import { parsePdf } from "@/lib/cv/parsePdf";
 import { findUrls } from "@/lib/cv/regexFacts";
 import { CvError, MIN_TEXT_CHARS, readPdfFile } from "@/lib/cv/validatePdf";
 import { getDemoUser } from "@/lib/demoUser";
-import { CHAT_MODEL } from "@/lib/ollama";
+import { CHAT_MODEL } from "@/lib/llm";
 import { saveExtractedProfile } from "@/lib/profile/saveExtracted";
-import { demoBlocked } from "@/lib/demoMode";
+import { aiBlocked } from "@/lib/demoMode";
 
 // POST /api/cv/extract - multipart form with one "file" field (the CV PDF).
 // Streams one JSON object per line as each step really finishes:
@@ -14,8 +14,11 @@ import { demoBlocked } from "@/lib/demoMode";
 //   {"step":"education",...} {"step":"cgpa",...} {"step":"experience",...} {"step":"role",...}
 //   {"step":"bullets",...} {"step":"skills",...} {"step":"achievements",...}
 //   {"step":"saving"} then {"step":"done","profileId":"..."} or {"step":"error","failedStep":"...","message":"..."}
+// A CV takes several model calls; on Vercel allow up to 5 minutes (the free plan's limit).
+export const maxDuration = 300;
+
 export async function POST(request: Request) {
-  const blocked = demoBlocked();
+  const blocked = aiBlocked();
   if (blocked) return blocked;
   let file: FormDataEntryValue | null;
   try {
