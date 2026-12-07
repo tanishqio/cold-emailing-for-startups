@@ -9,7 +9,7 @@ A cold-emailing tool for students and job seekers who want to reach founders of 
 - Prisma ORM + PostgreSQL (Docker locally, Neon when hosted)
 - unpdf for PDF text and link extraction
 - zod for validation
-- Ollama running locally (model `qwen2.5:3b`), called over its HTTP API; `nomic-embed-text` for matching
+- Ollama running locally (model `qwen2.5:3b`), called over its HTTP API; `nomic-embed-text` for matching. With `GROQ_API_KEY` set (the hosted demo), the same chat calls go to Groq instead
 - UI: shadcn/ui components (Radix), motion for animation, lucide-react icons, sonner toasts; nodemailer for test sends only
 
 No paid APIs. Two optional free keys: `SERPER_API_KEY` (Serper free tier, 2,500 searches) and `DATA_GOV_IN_API_KEY` (MCA register). Everything runs without them.
@@ -194,13 +194,17 @@ Code: `src/lib/outreach/`. Writing a draft creates an `Outreach` row (`not_conta
 
 | Variable | Use |
 |---|---|
-| `OLLAMA_MODEL` | Chat model for emails (and optional reason wording), e.g. `qwen2.5:3b` |
+| `OLLAMA_MODEL` | Local chat model for CV extraction, emails and optional reason wording, e.g. `qwen2.5:3b` |
+| `GROQ_API_KEY` | Use Groq's hosted API instead of Ollama for the same calls (free key from [console.groq.com](https://console.groq.com/keys)). Server-only |
+| `GROQ_MODEL` | Groq chat model, default `openai/gpt-oss-120b` |
+| `LLM_PROVIDER` | `ollama` or `groq` to force one; empty = Groq when `GROQ_API_KEY` is set, else Ollama |
 | `OLLAMA_EMBED_MODEL` | Embedding model, default `nomic-embed-text` |
 | `MATCH_FIT_MODE` | `keywords` to skip embeddings |
 | `MATCH_SMOOTH_REASONS` | `true` to reword the top 20 reasons with the model |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | SMTP for test sends, e.g. Gmail `smtp.gmail.com`, `587`, your address and an [app password](https://support.google.com/accounts/answer/185833) |
 | `TEST_RECIPIENT` | The only address test emails go to (yours) |
-| `NEXT_PUBLIC_DEMO_MODE` | `true` on the hosted demo: founder emails show as `an***@domain.com`, and Enrich, Find emails, CV extraction, email drafts and test sends are switched off ("AI features run locally"), because they need Ollama, the search keys and SMTP on your own machine. Leave it unset locally |
+| `NEXT_PUBLIC_DEMO_MODE` | `true` on the hosted demo: founder emails show as `an***@domain.com`, each browser gets its own private profile, and Enrich, Find emails and test sends are switched off, because they need the search keys and SMTP on your own machine. Leave it unset locally |
+| `NEXT_PUBLIC_HOSTED_AI` | `true` on the hosted demo when `GROQ_API_KEY` is set: CV extraction and email drafts are switched back on. Without it they show "AI features run locally" |
 
 ## Demo data
 
@@ -215,11 +219,15 @@ They are marked with `sourceUrls: ["demo"]` and shown with a "Demo" badge. Start
 
 ## Hosted demo
 
-The hosted copy (Vercel + Neon, free tier) runs with `NEXT_PUBLIC_DEMO_MODE=true`. Founder emails show masked (`po***@domain.com`), and Enrich, Find emails, CV extraction, email drafts and test sends are switched off with the note "AI features run locally — see README", because they need Ollama, the search keys and outgoing port 25, which Vercel blocks. Run the app locally (above) to use them. On Vercel, set `DATABASE_URL` (pooled) and `DIRECT_URL` (direct) to the Neon connection strings.
+The hosted copy (Vercel + Neon, free tier) runs with `NEXT_PUBLIC_DEMO_MODE=true`. Founder emails show masked (`po***@domain.com`). There is no login, so each browser gets a random id in an httpOnly cookie (`src/proxy.ts`) and its own user: one visitor's CV, email and phone are never shown to another.
+
+With `GROQ_API_KEY` and `NEXT_PUBLIC_HOSTED_AI=true`, CV extraction and email drafts run on Groq (`openai/gpt-oss-120b` by default). A CV takes a few seconds, and the same code checks every answer as with Ollama. Matching uses keyword overlap there, because embeddings need Ollama. Enrich, Find emails and test sends stay off with the note "AI features run locally — see README", because they need the search keys and outgoing port 25, which Vercel blocks. The free Groq tier allows about 8,000 tokens a minute; when a request hits the limit, the app waits as long as Groq asks (up to 20 s) and tries again.
+
+On Vercel, set `DATABASE_URL` (pooled) and `DIRECT_URL` (direct) to the Neon connection strings, and `GROQ_API_KEY`. `NEXT_PUBLIC_DEMO_MODE=true` and `NEXT_PUBLIC_HOSTED_AI=true` come from the tracked `.env.production`. Without `GROQ_API_KEY`, CV extraction still runs on its code-only rules and drafts use the template.
 
 ## Limitations so far
 
 - Scanned or image-only PDFs are rejected. There is no OCR.
-- The LLM runs locally through Ollama only. Extraction takes about a minute on a laptop, and a hosted deployment would need its own Ollama server.
+- Locally the LLM runs through Ollama, and extraction takes about a minute on a laptop. Hosted, it runs on Groq's free tier, which caps tokens per minute, so many visitors at once will wait or fall back to the code-only results and template emails.
 - Single demo user, no login.
 - Mailbox checks from a home IP are mostly answered "unknown"; a small server with a clean IP and reverse DNS is needed for real verification.
