@@ -77,32 +77,29 @@ The seed only creates missing rows, matching names without case. It never change
 
 Set `DEMO_MASK_EMAILS=true` to show founder emails as `p***@domain.com` in API responses. For checking the founder profile page before Part 3, `npm run db:dev-founder` adds one fake test founder to the first startup, and `npm run db:dev-founder -- --remove` deletes it.
 
-## Engine 3A: find each startup's domain and founders
+## Engine 3A: find each startup's website, founders and country
 
-The engine lives in `src/lib/engine/`. `engine/run3a.ts` runs it in batches, and the **Enrich** button on `/startups/[id]` runs it for one startup (a company added through `/startups/new` is enriched automatically after it is saved).
+The full design, with a workflow diagram, the scoring table and accuracy numbers, is in [docs/engine-3a.md](docs/engine-3a.md).
 
 ```bash
 npm run engine:3a -- --limit 60          # startups not enriched yet, in list order
 npm run engine:3a -- --random 10         # 10 random ones (printed)
 npm run engine:3a -- --name "Krystelis"  # one by name (repeat --name for more)
 npm run engine:3a -- --random 10 --force # include already enriched startups
+npm run engine:eval                      # score the results against hand-checked answers
 ```
 
-Per startup:
+In short:
 
-1. **Domain.** A website from the form (or one set earlier, without `--force`) is kept. Otherwise one search, `"<name>" startup India`, if `SERPER_API_KEY` is set, then domains guessed from the name (`name.com`, `.ai`, `.in`, `.io`, `getname.com`, ...). A candidate counts only if it has A and MX records and its homepage title, `og:site_name` or `<h1>` contains the name. Several close candidates go to the local model to pick one. Short or common names (`M`, `IRC`, `Kedge`) need a strong match, else they are flagged `ambiguous_name`.
-2. **DNS.** MX hosts and the mail provider (google, microsoft, zoho, other) go into a `DomainCheck` row.
-3. **Pages.** `/`, `/about`, `/team`, `/contact`, `/careers`, `/privacy`, `/.well-known/security.txt` and similar, plus up to 6 about/team/contact links from the homepage. Under 300 characters of homepage text is flagged `js_only_site` (no browser is used).
-4. **Emails** published on those pages at the startup's domain go to `engine/output/<domain>.emails.json` for Part 3B. That folder is git-ignored.
-5. **Founders and facts** come from the local model (Ollama, `OLLAMA_MODEL`, default `qwen2.5:3b`) with a JSON schema.
-6. **India check.** A country or city outside India is flagged `not_india`; the startup is kept.
-7. **Save** in one transaction. A field that already has a value is treated as hand-edited and kept unless `--force` is passed; nothing is ever overwritten with an empty value.
+1. **Website.** Candidates come from up to two searches (`SERPER_API_KEY`, optional) and from domains guessed from the name. Every live candidate gets points for evidence such as the name in its title, India on its pages, or its registration number found in the MCA register, and loses points for a foreign language or country. The best one is accepted only if it scores high enough and clearly beats the runner-up; otherwise the startup is marked `needs_review`.
+2. **MCA register (India check).** The Ministry of Corporate Affairs company data on data.gov.in (`DATA_GOV_IN_API_KEY`, free) confirms a company is registered in India when the CIN or legal name on its own site is in the register.
+3. **Founders** come only from the confirmed site's own pages: its schema.org data, or the local model (Ollama) with a grounding check. A founder is kept only if their name and a founder role are written together on the page, and a college or past company only if it sits in that person's own text.
+4. **Emails** published on the site go to `engine/output/<domain>.emails.json` for Part 3B.
+5. Every decision and its reasons are written to `engine/output/reports/<startup>.json`. `engine/output/` is git-ignored.
 
-**The grounding check.** The model only suggests; code decides. A founder is kept only if their name is written in a fetched page or search snippet, their role says founder, CEO, CTO or similar, and the name looks like a person (not "IIM alumni" or the company itself). Colleges and past companies are kept only if they appear in the text. Every founder stores the URLs where their name appeared.
+**Never fetched:** LinkedIn, X, Facebook, Instagram, Crunchbase, Tracxn, Wellfound, Glassdoor and data-broker sites, because their terms forbid scraping or they sell personal data. Every request checks `robots.txt`, waits at least 1 second per site and uses a clear user-agent.
 
-**What is never fetched, and why.** LinkedIn, X, Facebook, Instagram, Crunchbase, Tracxn, Wellfound, Glassdoor and data-broker sites: their terms forbid scraping or they sell personal data. Search snippets from those sites are not used either. Every request checks `robots.txt` first, waits at least 1 second per host, uses a clear user-agent and times out after 10 seconds. Each request is logged to `engine/output/fetch-log.txt`.
-
-**Keys.** `SERPER_API_KEY` is optional (Serper's free tier, one query per startup). Without it the engine guesses domains and still works. Ollama must run locally for founder extraction; without it, domains and DNS still work and founder extraction is skipped and logged.
+**Keys** (all optional, in `.env`): `SERPER_API_KEY` for search, `DATA_GOV_IN_API_KEY` for the MCA register. Without them the engine still runs on guessed domains. Ollama must run locally for founder extraction; without it, domains, DNS and the MCA check still work.
 
 ## Limitations so far
 
