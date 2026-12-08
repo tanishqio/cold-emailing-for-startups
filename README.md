@@ -225,6 +225,13 @@ With `GROQ_API_KEY` and `NEXT_PUBLIC_HOSTED_AI=true`, CV extraction and email dr
 
 On Vercel, set `DATABASE_URL` (pooled) and `DIRECT_URL` (direct) to the Neon connection strings, and `GROQ_API_KEY`. `NEXT_PUBLIC_DEMO_MODE=true` and `NEXT_PUBLIC_HOSTED_AI=true` come from the tracked `.env.production`. Without `GROQ_API_KEY`, CV extraction still runs on its code-only rules and drafts use the template.
 
+The engine only runs locally, so its results (domains, founders, emails) start out only in the local database. Copy them to Neon after an engine run. The command prints what would change; add `--write` to apply it. It matches startups by name, replaces each startup's founders on Neon (safe to re-run), and never copies users, profiles, drafts or demo founders:
+
+```bash
+TARGET_DATABASE_URL="<Neon direct URL>" npm run db:sync-hosted            # dry run
+TARGET_DATABASE_URL="<Neon direct URL>" npm run db:sync-hosted -- --write
+```
+
 ## Limitations so far
 
 - Scanned or image-only PDFs are rejected. There is no OCR.
