@@ -1,95 +1,134 @@
 import Link from "next/link";
-import { EmptyState } from "@/components/EmptyState";
+import type { ReactNode } from "react";
+import { EmailBadge, FounderSourceBadge } from "@/components/badges";
 import { ExternalLink } from "@/components/ExternalLink";
 import { FlagBadges } from "@/components/FlagBadges";
-import { FounderSourceBadge } from "@/components/badges";
-import { Section } from "@/components/Section";
 import { StatusBadge } from "@/components/StatusBadge";
+import { CompanyLogo, TableFrame, Td, Th, Tr } from "@/components/table/DataTable";
+import { emailBadge } from "@/lib/emailLabel";
 import { founderSource } from "@/lib/founderSource";
 import type { StartupDetail } from "@/lib/startups/getStartup";
 
+// One startup as tables: its details, what the engine found, its founders and its sources.
 export function StartupDetailView({ startup }: { startup: StartupDetail }) {
+  const check = startup.domainCheck;
   return (
-    <div className="space-y-4 text-sm">
-      <div className="flex items-center gap-3">
-        <h1 className="font-heading text-3xl font-semibold tracking-[-0.04em]">{startup.name}</h1>
+    <div className="space-y-6 text-sm">
+      <div className="flex flex-wrap items-center gap-3">
+        <CompanyLogo name={startup.name} domain={startup.domain} className="size-9 rounded-lg [&_img]:size-6" />
+        <h1 className="text-3xl font-semibold tracking-tight">{startup.name}</h1>
         <StatusBadge status={startup.status} />
         <FlagBadges flags={startup.flags} />
       </div>
+      {startup.description && <p className="max-w-3xl text-[15px] leading-relaxed text-foreground/85">{startup.description}</p>}
 
-      <Section title="About">
-        <Field label="Website">{startup.website ? <ExternalLink href={startup.website} /> : null}</Field>
-        <Field label="Domain">{startup.domain}</Field>
-        <Field label="Sector">{startup.sector}</Field>
-        <Field label="Stage">{startup.stage}</Field>
-        <Field label="City">{startup.city}</Field>
-        <Field label="Country">{startup.country}</Field>
-        <Field label="Founded">{startup.foundedYear}</Field>
-        <Field label="Investors">{startup.investors.length ? startup.investors.join(", ") : null}</Field>
-        <Field label="Description">{startup.description}</Field>
-      </Section>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <KeyValues
+          title="Company"
+          rows={[
+            ["Website", startup.website ? <ExternalLink href={startup.website} /> : null],
+            ["Domain", startup.domain],
+            ["Sector", startup.sector],
+            ["Stage", startup.stage],
+            ["City", startup.city],
+            ["Country", startup.country],
+            ["Founded", startup.foundedYear],
+            ["Investors", startup.investors.length ? startup.investors.join(", ") : null],
+            ["Why work here", startup.whyIWantToWorkHere],
+          ]}
+        />
+        <KeyValues
+          title="Engine"
+          rows={[
+            ["Last enriched", startup.enrichedAt ? new Date(startup.enrichedAt).toLocaleString() : null],
+            ["Mail provider", check?.provider],
+            ["MX hosts", check?.mxHosts.length ? check.mxHosts.join(", ") : null],
+            ["Company inbox", startup.companyEmail ? `${startup.companyEmail} (${startup.companyEmailSource ?? "source unknown"})` : null],
+            ["Email pattern", check?.pattern ? `${check.pattern} (${check.patternExamples} real address(es))` : null],
+            ["Catch-all", check?.isCatchAll === null || check?.isCatchAll === undefined ? null : check.isCatchAll ? "yes (SMTP checks prove nothing)" : "no"],
+          ]}
+        />
+      </div>
 
-      <Section title="Engine">
-        <Field label="Last enriched">{startup.enrichedAt ? new Date(startup.enrichedAt).toLocaleString() : null}</Field>
-        <Field label="Mail provider (MX)">{startup.domainCheck?.provider}</Field>
-        <Field label="MX hosts">{startup.domainCheck?.mxHosts.length ? startup.domainCheck.mxHosts.join(", ") : null}</Field>
-        <Field label="Company inbox">{startup.companyEmail ? `${startup.companyEmail} (${startup.companyEmailSource ?? "source unknown"})` : null}</Field>
-        <Field label="Email pattern">{startup.domainCheck?.pattern ? `${startup.domainCheck.pattern} (${startup.domainCheck.patternExamples} real address(es))` : null}</Field>
-        <Field label="Catch-all">{startup.domainCheck?.isCatchAll === null || startup.domainCheck?.isCatchAll === undefined ? null : startup.domainCheck.isCatchAll ? "yes (SMTP checks prove nothing)" : "no"}</Field>
-        <Field label="Flags">{startup.flags.length ? <FlagBadges flags={startup.flags} /> : null}</Field>
-      </Section>
-
-      <Section title="Why I want to work here">
-        {startup.whyIWantToWorkHere ? (
-          <p>{startup.whyIWantToWorkHere}</p>
-        ) : (
-          <EmptyState>Not written yet.</EmptyState>
-        )}
-      </Section>
-
-      <Section title="Founders">
+      <div className="space-y-2">
+        <h2 className="text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">Founders</h2>
         {startup.founders.length === 0 ? (
-          <EmptyState>Founders not found yet. Run the engine (Part 3).</EmptyState>
+          <p className="rounded-xl border border-dashed border-border p-5 text-muted-foreground">Founders not found yet. Press Enrich to run the engine.</p>
         ) : (
-          <ul className="space-y-2">
-            {startup.founders.map((f) => (
-              <li key={f.id} className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
-                <span>
-                  <span className="font-medium">{f.name}</span>
-                  <span className="text-muted-foreground">, {f.role}</span>{" "}
-                  <FounderSourceBadge source={founderSource(f, startup.domain)} />
-                </span>
-                <Link href={`/people/${f.id}`} className="underline decoration-border underline-offset-4 hover:decoration-foreground">
-                  View profile
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <TableFrame>
+            <thead>
+              <tr>
+                <Th>Name</Th>
+                <Th>Role</Th>
+                <Th>Found on</Th>
+                <Th>Email</Th>
+                <Th />
+              </tr>
+            </thead>
+            <tbody>
+              {startup.founders.map((f) => (
+                <Tr key={f.id}>
+                  <Td className="font-medium">{f.name}</Td>
+                  <Td className="text-muted-foreground">{f.role}</Td>
+                  <Td>
+                    <FounderSourceBadge source={founderSource(f, startup.domain)} />
+                  </Td>
+                  <Td>
+                    {f.primaryEmail ? (
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-mono text-xs">{f.primaryEmail.address}</span>
+                        <EmailBadge badge={emailBadge(f.primaryEmail.confidence)} />
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground/60">not found</span>
+                    )}
+                  </Td>
+                  <Td className="text-right">
+                    <Link href={`/people/${f.id}`} className="underline decoration-border underline-offset-4 hover:decoration-foreground">
+                      View profile
+                    </Link>
+                  </Td>
+                </Tr>
+              ))}
+            </tbody>
+          </TableFrame>
         )}
-      </Section>
+      </div>
 
-      <Section title="Sources and evidence">
+      <div className="space-y-2">
+        <h2 className="text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">Sources and evidence</h2>
         {startup.sourceUrls.length === 0 ? (
-          <EmptyState>No source links yet.</EmptyState>
+          <p className="rounded-xl border border-dashed border-border p-5 text-muted-foreground">No source links yet.</p>
         ) : (
-          <ul className="list-inside list-disc">
-            {startup.sourceUrls.map((url) => (
-              <li key={url}>
-                <ExternalLink href={url} />
-              </li>
-            ))}
-          </ul>
+          <TableFrame>
+            <tbody>
+              {startup.sourceUrls.map((url) => (
+                <Tr key={url}>
+                  <Td className="break-all">{/^https?:\/\//.test(url) ? <ExternalLink href={url} /> : <span className="text-muted-foreground">{url}</span>}</Td>
+                </Tr>
+              ))}
+            </tbody>
+          </TableFrame>
         )}
-      </Section>
+      </div>
     </div>
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function KeyValues({ title, rows }: { title: string; rows: [string, ReactNode][] }) {
   return (
-    <div>
-      <span className="text-muted-foreground">{label}: </span>
-      {children ?? <span className="text-muted-foreground/70">Not found yet</span>}
+    <div className="space-y-2">
+      <h2 className="text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">{title}</h2>
+      <TableFrame>
+        <tbody>
+          {rows.map(([label, value]) => (
+            <Tr key={label}>
+              <Td className="w-40 bg-zinc-50/60 whitespace-nowrap text-muted-foreground">{label}</Td>
+              <Td className="[overflow-wrap:anywhere]">{value === null || value === undefined || value === "" ? <span className="text-muted-foreground/60">Not found yet</span> : value}</Td>
+            </Tr>
+          ))}
+        </tbody>
+      </TableFrame>
     </div>
   );
 }

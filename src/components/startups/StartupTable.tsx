@@ -1,12 +1,20 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { EmptyState } from "@/components/EmptyState";
 import { FlagBadges } from "@/components/FlagBadges";
 import { StatusBadge } from "@/components/StatusBadge";
+import { CompanyLogo, SegmentSteps, TableFrame, Td, Th, Tr } from "@/components/table/DataTable";
 import type { StartupListItem } from "@/lib/startups/listStartups";
+import { STARTUP_STATUSES } from "@/lib/startups/status";
 
-// The startups as a data grid card (ReUI style): sticky header, quiet rows, hover highlight.
+// The startups as a data table: logo and name, website, sector, city, founders found, and how far
+// the engine has got (three steps: domain, details, emails).
 // filtered: a search or status filter is set, so an empty list means "nothing matches", not "no data".
 export function StartupTable({ startups, filtered = false }: { startups: StartupListItem[]; filtered?: boolean }) {
+  const router = useRouter();
+
   if (startups.length === 0) {
     return (
       <EmptyState>
@@ -16,47 +24,61 @@ export function StartupTable({ startups, filtered = false }: { startups: Startup
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <div className="max-h-[70vh] overflow-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="sticky top-0 z-10 border-b border-border bg-card text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
-            <tr>
-              <th className="px-4 py-3 font-medium">Name</th>
-              <th className="px-4 py-3 font-medium">Domain</th>
-              <th className="px-4 py-3 font-medium">Sector</th>
-              <th className="px-4 py-3 font-medium">City</th>
-              <th className="px-4 py-3 font-medium">Country</th>
-              <th className="px-4 py-3 text-right font-medium">Founders</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {startups.map((s) => (
-              <tr key={s.id} className="border-b border-border last:border-0 hover:bg-zinc-50">
-                <td className="px-4 py-3">
-                  <Link href={`/startups/${s.id}`} className="font-medium hover:underline">
-                    {s.name}
-                  </Link>
-                  {s.flags.length > 0 && (
-                    <div className="mt-1">
-                      <FlagBadges flags={s.flags} />
-                    </div>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-muted-foreground">{s.domain ?? "not found yet"}</td>
-                <td className="px-4 py-3">{s.sector ?? <span className="text-muted-foreground">-</span>}</td>
-                <td className="px-4 py-3">{s.city ?? <span className="text-muted-foreground">-</span>}</td>
-                <td className="px-4 py-3">{s.country ?? <span className="text-muted-foreground">-</span>}</td>
-                <td className="px-4 py-3 text-right tabular-nums">{s.founderCount}</td>
-                <td className="px-4 py-3">
-                  <StatusBadge status={s.status} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">{startups.length} startups</p>
-    </div>
+    <TableFrame>
+      <thead>
+        <tr>
+          <Th>Company</Th>
+          <Th>Website</Th>
+          <Th>Sector</Th>
+          <Th>City</Th>
+          <Th className="text-right">Founders</Th>
+          <Th>Engine</Th>
+          <Th>Status</Th>
+        </tr>
+      </thead>
+      <tbody>
+        {startups.map((s) => (
+          <Tr key={s.id} onClick={() => router.push(`/startups/${s.id}`)} className="cursor-pointer">
+            <Td>
+              <span className="flex items-center gap-2.5">
+                <CompanyLogo name={s.name} domain={s.domain} />
+                <Link href={`/startups/${s.id}`} onClick={(e) => e.stopPropagation()} className="font-medium hover:underline">
+                  {s.name}
+                </Link>
+              </span>
+              {s.flags.length > 0 && (
+                <span className="mt-1 flex flex-wrap gap-1 pl-7">
+                  <FlagBadges flags={s.flags} />
+                </span>
+              )}
+            </Td>
+            <Td>
+              {s.domain ? (
+                <a
+                  href={`https://${s.domain}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+                >
+                  {s.domain}
+                </a>
+              ) : (
+                <span className="text-muted-foreground/60">not found yet</span>
+              )}
+            </Td>
+            <Td className="text-muted-foreground">{s.sector ?? "-"}</Td>
+            <Td className="text-muted-foreground">{s.city ?? "-"}</Td>
+            <Td className="text-right tabular-nums">{s.founderCount}</Td>
+            <Td>
+              <SegmentSteps done={STARTUP_STATUSES.indexOf(s.status)} total={STARTUP_STATUSES.length - 1} label={`Engine progress: ${s.status}`} />
+            </Td>
+            <Td>
+              <StatusBadge status={s.status} />
+            </Td>
+          </Tr>
+        ))}
+      </tbody>
+    </TableFrame>
   );
 }
