@@ -2,6 +2,7 @@ import { z } from "zod";
 import { getDemoUser } from "@/lib/demoUser";
 import { EmailContextError, loadEmailContext } from "@/lib/emails/context";
 import { previousEmail, saveGeneratedDraft } from "@/lib/emails/drafts";
+import { EMAIL_FORMATS } from "@/lib/emails/formats";
 import { generateEmail } from "@/lib/emails/generate";
 import { DRAFT_KINDS } from "@/lib/outreach/status";
 import { aiBlocked } from "@/lib/demoMode";
@@ -9,6 +10,8 @@ import { aiBlocked } from "@/lib/demoMode";
 const bodySchema = z.object({
   founderId: z.string().min(1).max(50),
   kind: z.enum(DRAFT_KINDS),
+  // First emails only: which format to write (see lib/emails/formats.ts).
+  format: z.enum(EMAIL_FORMATS).optional(),
 });
 
 // POST /api/emails/generate - { founderId, kind } → a stream of JSON lines:
@@ -44,7 +47,7 @@ export async function POST(request: Request) {
       const send = (event: object) => controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
       try {
         const previous = await previousEmail(user.id, input.founderId, input.kind);
-        const email = await generateEmail(ctx, input.kind, previous, (text) => send({ type: "token", text }));
+        const email = await generateEmail(ctx, input.kind, previous, (text) => send({ type: "token", text }), input.format);
         const draft = await saveGeneratedDraft(user.id, input.founderId, input.kind, email);
         send({ type: "done", draft, problems: email.problems });
       } catch (error) {

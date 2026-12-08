@@ -26,11 +26,15 @@ export function isOutreachStatus(value: unknown): value is OutreachStatus {
   return typeof value === "string" && (OUTREACH_STATUSES as readonly string[]).includes(value);
 }
 
-// Follow-ups are due 3, 7 and 14 days after the first email.
-export const FOLLOW_UP_DAYS = [3, 7, 14] as const;
+// One follow-up, due 3 days after the first email.
+export const FOLLOW_UP_DAYS = [3] as const;
 
 export const DRAFT_KINDS = ["initial", "followup_1", "followup_2", "followup_3"] as const;
 export type DraftKind = (typeof DRAFT_KINDS)[number];
+
+// The emails the app offers now: the first email and one follow-up. followup_2 and followup_3
+// stay valid so drafts written before still load.
+export const SHOWN_DRAFT_KINDS = ["initial", "followup_1"] as const satisfies readonly DraftKind[];
 
 export function isDraftKind(value: unknown): value is DraftKind {
   return typeof value === "string" && (DRAFT_KINDS as readonly string[]).includes(value);
@@ -38,7 +42,7 @@ export function isDraftKind(value: unknown): value is DraftKind {
 
 export const DRAFT_KIND_LABELS: Record<DraftKind, string> = {
   initial: "First email",
-  followup_1: "Follow-up 1 (day 3)",
+  followup_1: "Follow-up (day 3)",
   followup_2: "Follow-up 2 (day 7)",
   followup_3: "Follow-up 3 (day 14)",
 };

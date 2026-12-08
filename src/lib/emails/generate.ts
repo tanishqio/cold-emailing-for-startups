@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { contextText, type EmailContext } from "@/lib/emails/context";
+import { DEFAULT_FORMAT, FORMATS, type EmailFormat } from "@/lib/emails/formats";
 import {
-  ASK_LINE,
   BODY_WORD_LIMIT,
   POINTERS_HEADER,
   RESUME_LINE,
@@ -85,10 +85,10 @@ const RULES = `Rules:
 - Do not write about the same city, sector, skills or interests as something you "share". Only the STRONG SHARED FACT may be mentioned.
 - No em dashes. No "I hope this finds you well", no "I came across your profile", no flattery, no buzzwords, no emojis, no placeholders like [Name].`;
 
-export function buildMessages(ctx: EmailContext, kind: DraftKind, previous: PreviousEmail | null, avoid: string[]): ChatMessage[] {
+export function buildMessages(ctx: EmailContext, kind: DraftKind, previous: PreviousEmail | null, avoid: string[], format: EmailFormat = DEFAULT_FORMAT): ChatMessage[] {
   const n = followUpNumber(kind);
   const retryNote = avoid.length ? `\n\nYour last draft was rejected because: ${avoid.join("; ")}. Fix that.` : "";
-  const draft = templateEmail(ctx, kind);
+  const draft = templateEmail(ctx, kind, format);
 
   if (n === 0) {
     return [
@@ -99,7 +99,7 @@ You get the facts and a DRAFT that is already in the right format. Change only:
 - the opening line (after "Hi ..."): who the student is and what the startup does, in plain words, one sentence;
 - the lines starting with "- ": 2 or 3 of the student's strongest real results, each under 16 plain words, keeping its real numbers; prefer ones that fit the startup;
 - the one line just before "I'm a ... grad" (if there is one): why this startup, using only its description.
-Copy every other line exactly: the greeting, "${POINTERS_HEADER}", the graduation line, "${ASK_LINE}", "${RESUME_LINE}" and the signature.
+Copy every other line exactly: the greeting, "${POINTERS_HEADER}", the graduation line, "${FORMATS[format].ask}", "${RESUME_LINE}" and the signature.
 The body must stay under ${BODY_WORD_LIMIT} words above "Thanks,".
 ${RULES}`,
       },
@@ -123,7 +123,7 @@ ${RULES}`,
 }
 
 // Takes the model's reworded lines and puts them back into the fixed format.
-export function rebuildFromModel(email: EmailText, ctx: EmailContext, kind: DraftKind): { email: EmailText | null; problem: string | null } {
+export function rebuildFromModel(email: EmailText, ctx: EmailContext, kind: DraftKind, format: EmailFormat = DEFAULT_FORMAT): { email: EmailText | null; problem: string | null } {
   const lines = email.body.split("\n").map((l) => l.trim());
   const n = followUpNumber(kind);
 
@@ -142,7 +142,7 @@ export function rebuildFromModel(email: EmailText, ctx: EmailContext, kind: Draf
 
   if (!opening) return { email: null, problem: "the opening line is missing" };
   if (pointers.length < 2 || pointers.length > 3) return { email: null, problem: `it has ${pointers.length} pointers, it must have 2 or 3` };
-  return { email: assembleFirst(ctx, { opening, pointers, fit }), problem: null };
+  return { email: assembleFirst(ctx, { opening, pointers, fit }, format), problem: null };
 }
 
 // Every check the draft must pass. Returns the problems found (empty = OK).
@@ -230,11 +230,12 @@ export async function generateEmail(
   kind: DraftKind,
   previous: PreviousEmail | null,
   onToken?: (text: string) => void,
+  format: EmailFormat = DEFAULT_FORMAT,
 ): Promise<GeneratedEmail> {
   const problems: string[] = [];
 
   for (let attempt = 1; attempt <= 2; attempt++) {
-    const messages = buildMessages(ctx, kind, previous, problems);
+    const messages = buildMessages(ctx, kind, previous, problems, format);
     let raw = "";
     try {
       if (attempt === 1 && onToken) {
@@ -256,7 +257,7 @@ export async function generateEmail(
       problems.push("the reply was not valid JSON with a subject and a body");
       continue;
     }
-    const rebuilt = rebuildFromModel(parsed, ctx, kind);
+    const rebuilt = rebuildFromModel(parsed, ctx, kind, format);
     if (!rebuilt.email) {
       problems.push(rebuilt.problem!);
       continue;
@@ -267,5 +268,5 @@ export async function generateEmail(
     problems.push(...found);
   }
 
-  return finish(templateEmail(ctx, kind), ctx, "template", problems);
+  return finish(templateEmail(ctx, kind, format), ctx, "template", problems);
 }

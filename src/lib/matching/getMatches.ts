@@ -11,7 +11,7 @@ export type MatchItem = {
   name: string;
   role: string;
   source: FounderSource;
-  startup: { id: string; name: string; city: string | null; sector: string | null; sectors: SectorKey[] };
+  startup: { id: string; name: string; city: string | null; sector: string | null; sectors: SectorKey[]; domain: string | null; website: string | null };
   score: number;
   label: MatchLabel;
   rank: number;
@@ -31,7 +31,7 @@ const MATCH_INCLUDE = {
       sourceUrls: true,
       foundVia: true,
       confidence: true,
-      startup: { select: { id: true, name: true, city: true, sector: true, description: true, domain: true, companyEmail: true } },
+      startup: { select: { id: true, name: true, city: true, sector: true, description: true, domain: true, website: true, companyEmail: true } },
       emails: { where: { isPrimary: true }, select: { address: true, confidence: true }, take: 1 },
     },
   },
@@ -58,6 +58,8 @@ function toItem(row: MatchRow): MatchItem {
       city: founder.startup.city,
       sector: founder.startup.sector,
       sectors: startupSectors(founder.startup.sector, founder.startup.description),
+      domain: founder.startup.domain,
+      website: founder.startup.website,
     },
     score: row.score,
     label: matchLabel(row.score),

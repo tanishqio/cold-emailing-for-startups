@@ -44,7 +44,7 @@ export async function ensureOutreach(userId: string, founderId: string) {
 }
 
 // After an email (first or follow-up) went out, as a test to the user or marked as sent by hand.
-// Follow-ups are due 3, 7 and 14 days after the first email.
+// The one follow-up is due 3 days after the first email.
 export async function recordSend(
   userId: string,
   founderId: string,
@@ -96,6 +96,22 @@ export async function setStatus(userId: string, outreachId: string, status: Outr
   });
 }
 
+// The schedule step on the email page: a planned send time for each founder's first email.
+// Proofr never emails founders, so this is a plan the user follows from their own mailbox. It is
+// stored as one "scheduled" event per founder (at = the planned time); planning again replaces it.
+export async function planSends(userId: string, plans: { founderId: string; at: Date }[]) {
+  let saved = 0;
+  for (const plan of plans) {
+    const outreach = await ensureOutreach(userId, plan.founderId);
+    await db.$transaction([
+      db.outreachEvent.deleteMany({ where: { outreachId: outreach.id, type: "scheduled" } }),
+      db.outreachEvent.create({ data: { outreachId: outreach.id, type: "scheduled", note: "Planned send time for the first email", at: plan.at } }),
+    ]);
+    saved++;
+  }
+  return saved;
+}
+
 // follow_up_due is automatic: the follow-up date has passed and there is no reply yet.
 export async function refreshDueFollowUps(userId: string) {
   const due = await db.outreach.findMany({
@@ -142,14 +158,17 @@ export async function listOutreach(userId: string) {
   const items = rows.map((row) => {
     const followUpsSent = row.events.filter((e) => e.type === "follow_up").length;
     const replied = (ANSWERED as string[]).includes(row.status) || row.events.some((e) => e.type === "replied");
+    const planned = row.events.find((e) => e.type === "scheduled");
     return {
       id: row.id,
       status: row.status as OutreachStatus,
       lastActionAt: row.lastActionAt?.toISOString() ?? null,
       nextFollowUpAt: row.nextFollowUpAt?.toISOString() ?? null,
       followUpDue: !!row.nextFollowUpAt && row.nextFollowUpAt <= new Date() && !replied,
-      // The follow-up to write next (followup_1..3), or null when all three went out.
-      nextFollowUpKind: followUpsSent < 3 ? (`followup_${followUpsSent + 1}` as DraftKind) : null,
+      // The follow-up to write next, or null once it went out.
+      nextFollowUpKind: followUpsSent < FOLLOW_UP_DAYS.length ? (`followup_${followUpsSent + 1}` as DraftKind) : null,
+      // When the user planned to send the first email (set on the email page's schedule step).
+      plannedAt: row.status === "not_contacted" && planned ? planned.at.toISOString() : null,
       replied,
       founder: {
         id: row.founder.id,

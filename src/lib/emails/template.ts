@@ -1,4 +1,5 @@
 import type { EmailContext } from "@/lib/emails/context";
+import { DEFAULT_FORMAT, FORMATS, subjectFor, type EmailFormat } from "@/lib/emails/formats";
 import { displayTerm } from "@/lib/matching/display";
 import type { SharedFact } from "@/lib/matching/types";
 import { followUpNumber, type DraftKind } from "@/lib/outreach/status";
@@ -37,7 +38,7 @@ export type EmailText = { subject: string; body: string };
 export type ColdParts = { opening: string; pointers: string[]; fit: string | null };
 
 export const POINTERS_HEADER = "A bit of what I've done:";
-export const ASK_LINE = "Can you help me with this?";
+export const ASK_LINE = FORMATS.internship.ask;
 export const RESUME_LINE = "Attaching my resume.";
 export const BODY_WORD_LIMIT = 110;
 
@@ -221,7 +222,7 @@ export function mainBody(body: string): string {
   return i >= 0 ? body.slice(0, i) : body;
 }
 
-export function assembleFirst(ctx: EmailContext, parts: ColdParts): EmailText {
+export function assembleFirst(ctx: EmailContext, parts: ColdParts, format: EmailFormat = DEFAULT_FORMAT): EmailText {
   const shared = sharedLine(ctx);
   const build = (pointers: string[], fit: string | null) =>
     [
@@ -230,13 +231,11 @@ export function assembleFirst(ctx: EmailContext, parts: ColdParts): EmailText {
       parts.opening,
       ...(shared ? [shared] : []),
       "",
-      POINTERS_HEADER,
-      ...pointers.map((p) => `- ${p.replace(/^[-*•]\s*/, "").replace(/[.;]+$/, "")}`),
-      "",
+      ...(pointers.length ? [POINTERS_HEADER, ...pointers.map((p) => `- ${p.replace(/^[-*•]\s*/, "").replace(/[.;]+$/, "")}`), ""] : []),
       ...(fit ? [fit, ""] : []),
       gradLine(ctx),
       "",
-      ASK_LINE,
+      FORMATS[format].ask,
       "",
       RESUME_LINE,
       "",
@@ -249,7 +248,7 @@ export function assembleFirst(ctx: EmailContext, parts: ColdParts): EmailText {
   let body = build(pointers, fit);
   if (words(mainBody(body)) > BODY_WORD_LIMIT && pointers.length > 2) body = build((pointers = pointers.slice(0, 2)), fit);
   if (words(mainBody(body)) > BODY_WORD_LIMIT && fit) body = build(pointers, (fit = null));
-  return { subject: coldSubject(ctx), body };
+  return { subject: subjectFor(format, ctx.startup.name, ctx.user.name), body };
 }
 
 // Follow-ups (days 3, 7, 14): 2 to 4 short lines, the same signature.
@@ -265,8 +264,8 @@ export function assembleFollowUp(ctx: EmailContext, lines: string[]): EmailText 
   return { subject: `Re: ${coldSubject(ctx)}`, body };
 }
 
-export function templateEmail(ctx: EmailContext, kind: DraftKind): EmailText {
+export function templateEmail(ctx: EmailContext, kind: DraftKind, format: EmailFormat = DEFAULT_FORMAT): EmailText {
   const n = followUpNumber(kind);
   if (n > 0) return assembleFollowUp(ctx, followUpLines(ctx, n));
-  return assembleFirst(ctx, { opening: openingLine(ctx), pointers: pickPointers(ctx), fit: fitLine(ctx) });
+  return assembleFirst(ctx, { opening: openingLine(ctx), pointers: pickPointers(ctx), fit: fitLine(ctx) }, format);
 }
