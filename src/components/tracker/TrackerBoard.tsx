@@ -33,6 +33,7 @@ const EVENT_LABELS: Record<string, string> = {
   replied: "Replied",
   meeting: "Meeting",
   closed: "Closed",
+  scheduled: "Send planned",
   not_contacted: "Moved back",
   note: "Note",
 };
@@ -74,7 +75,7 @@ export function TrackerBoard() {
 
   return (
     <>
-      <PageHeader title="Tracker" subtitle="Who you contacted and what happened next. Follow-ups are due 3, 7 and 14 days after the first email." />
+      <PageHeader title="Tracker" subtitle="Who you contacted and what happened next. The follow-up is due 3 days after the first email." />
 
       <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
         <StatCard label="Contacted" value={data.stats.contacted} />
@@ -95,25 +96,29 @@ export function TrackerBoard() {
           A founder appears here as soon as you write them a draft.
         </EmptyPanel>
       ) : (
-        <div className="-mx-4 overflow-x-auto px-4 pb-4 md:-mx-8 md:px-8">
-          <div className="flex min-w-max gap-4">
-            {OUTREACH_STATUSES.map((status) => {
-              const cards = data.items.filter((i) => i.status === status);
-              return (
-                <div key={status} className="w-64 shrink-0">
-                  <div className="mb-3 flex items-center justify-between px-1">
-                    <span className="text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">{OUTREACH_LABELS[status]}</span>
-                    <span className="text-xs text-muted-foreground tabular-nums">{cards.length}</span>
+        // Two rows that fit the page, no sideways scrolling: the four "waiting" stages on top, then
+        // Replied, Meeting and Closed below.
+        <div className="space-y-6">
+          {[OUTREACH_STATUSES.slice(0, 4), OUTREACH_STATUSES.slice(4)].map((row, r) => (
+            <div key={r} className={cn("grid gap-4 sm:grid-cols-2", r === 0 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
+              {row.map((status) => {
+                const cards = data.items.filter((i) => i.status === status);
+                return (
+                  <div key={status} className="min-w-0">
+                    <div className="mb-3 flex items-center justify-between px-1">
+                      <span className="text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">{OUTREACH_LABELS[status]}</span>
+                      <span className="text-xs text-muted-foreground tabular-nums">{cards.length}</span>
+                    </div>
+                    <div className="flex min-h-24 flex-col gap-3 rounded-xl bg-zinc-50 p-2 ring-1 ring-zinc-200">
+                      {cards.map((item) => (
+                        <OutreachCard key={item.id} item={item} onOpen={() => setOpenId(item.id)} onStatus={(s) => changeStatus(item, s)} />
+                      ))}
+                    </div>
                   </div>
-                  <div className="flex min-h-24 flex-col gap-3 rounded-xl bg-zinc-50 p-2 ring-1 ring-zinc-200">
-                    {cards.map((item) => (
-                      <OutreachCard key={item.id} item={item} onOpen={() => setOpenId(item.id)} onStatus={(s) => changeStatus(item, s)} />
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          ))}
         </div>
       )}
 
@@ -175,7 +180,7 @@ function StatCard({ label, value, suffix, warn }: { label: string; value: number
 
 function OutreachCard({ item, onOpen, onStatus }: { item: OutreachItem; onOpen: () => void; onStatus: (s: OutreachStatus) => void }) {
   const answered = (ANSWERED as string[]).includes(item.status) || item.status === "closed";
-  const lastEvent = item.events[0];
+  const lastEvent = item.events.find((e) => e.type !== "scheduled");
   return (
     <div className="space-y-3 rounded-lg border border-border bg-card p-3 transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-16px_rgba(0,0,0,0.18)] hover:border-zinc-300">
       <button type="button" onClick={onOpen} className="block w-full text-left">
@@ -187,6 +192,12 @@ function OutreachCard({ item, onOpen, onStatus }: { item: OutreachItem; onOpen: 
         {lastEvent && (
           <p>
             {EVENT_LABELS[lastEvent.type] ?? lastEvent.type} · {shortDate(lastEvent.at)}
+          </p>
+        )}
+        {item.plannedAt && (
+          <p className="flex items-center gap-1 font-medium text-foreground">
+            <CalendarClock className="size-3" /> Send planned{" "}
+            {new Date(item.plannedAt).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
           </p>
         )}
         {item.nextFollowUpAt && !answered && (
