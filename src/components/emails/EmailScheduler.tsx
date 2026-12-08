@@ -85,7 +85,7 @@ export function EmailScheduler({ founders, onBack }: { founders: ScheduleFounder
   async function save() {
     setSaving(true);
     try {
-      const response = await fetch("/api/outreach/schedule", {
+      const response = await fetch("/api/schedule", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ plans: schedule.map((s) => ({ founderId: s.founder.id, at: s.at.toISOString() })) }),

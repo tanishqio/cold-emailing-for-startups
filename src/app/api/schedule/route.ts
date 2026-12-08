@@ -10,7 +10,7 @@ const bodySchema = z.object({
     .max(500),
 });
 
-// POST /api/outreach/schedule - { plans: [{ founderId, at }] } from the schedule step on /emails.
+// POST /api/schedule - { plans: [{ founderId, at }] } from the schedule step on /emails.
 // Saves a planned send time per founder (shown on the Tracker). Nothing is emailed.
 export async function POST(request: Request) {
   let input: z.infer<typeof bodySchema>;
