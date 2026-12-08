@@ -78,7 +78,7 @@ export default function StartupsPage() {
 
       {error && <p className="rounded-xl border border-border bg-card p-4 text-sm text-destructive">{error}</p>}
       {!error && startups === null && <p className="text-sm text-muted-foreground">Loading...</p>}
-      {startups && <StartupTable startups={startups} />}
+      {startups && <StartupTable startups={startups} filtered={Boolean(q.trim() || status)} />}
     </div>
   );
 }

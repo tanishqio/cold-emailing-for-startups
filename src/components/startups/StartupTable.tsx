@@ -5,9 +5,14 @@ import { StatusBadge } from "@/components/StatusBadge";
 import type { StartupListItem } from "@/lib/startups/listStartups";
 
 // The startups as a data grid card (ReUI style): sticky header, quiet rows, hover highlight.
-export function StartupTable({ startups }: { startups: StartupListItem[] }) {
+// filtered: a search or status filter is set, so an empty list means "nothing matches", not "no data".
+export function StartupTable({ startups, filtered = false }: { startups: StartupListItem[]; filtered?: boolean }) {
   if (startups.length === 0) {
-    return <EmptyState>No startups match. If the list is empty, run npm run db:seed.</EmptyState>;
+    return (
+      <EmptyState>
+        {filtered ? "No startups match this search or status." : "There are no startups yet. Run npm run db:seed to import the list."}
+      </EmptyState>
+    );
   }
 
   return (
