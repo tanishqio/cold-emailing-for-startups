@@ -1,21 +1,21 @@
 "use client";
 
-import { Copy, Download, ExternalLink as ExternalIcon, Loader2, RefreshCw, Save, Send, Sparkles } from "lucide-react";
+import { Check, Copy, Download, ExternalLink as ExternalIcon, Loader2, RefreshCw, Save, Send, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { PaperPlaneFly } from "@/components/aceternity/PaperPlane";
 import { DemoNote } from "@/components/DemoNote";
-import { EmailBadge, FactChip, FounderSourceBadge } from "@/components/badges";
+import { FactChip } from "@/components/badges";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { AI_OFF, DEMO_MODE } from "@/lib/demoMode";
 import type { ShownEmail } from "@/lib/emailLabel";
 import type { DraftView } from "@/lib/emails/drafts";
+import { DEFAULT_FORMAT, EMAIL_FORMATS, FORMATS, formatOf, type EmailFormat } from "@/lib/emails/formats";
+import { generateDraft } from "@/lib/emails/generateClient";
 import { partialJsonString } from "@/lib/emails/partialJson";
 import { testSubject } from "@/lib/emails/testSubject";
 import type { FounderSource } from "@/lib/founderSource";
-import { DRAFT_KINDS, DRAFT_KIND_LABELS, type DraftKind } from "@/lib/outreach/status";
+import { DRAFT_KIND_LABELS, SHOWN_DRAFT_KINDS, type DraftKind } from "@/lib/outreach/status";
 import { cn } from "@/lib/utils";
 
 export type EditorFounder = {
@@ -34,16 +34,20 @@ type Props = {
   drafts: DraftView[];
   kind: DraftKind;
   onKindChange: (kind: DraftKind) => void;
-  onChanged: () => void; // reload the list after a draft was created, saved or sent
+  onChanged: () => void; // reload after a draft was created, saved or sent
   testSend: TestSendConfig;
   autoGenerate: boolean;
+  // The page's Next button saves edits first through this.
+  registerSave?: (save: () => Promise<boolean>) => void;
 };
 
 function words(text: string) {
   return text.split(/\s+/).filter(Boolean).length;
 }
 
-export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, testSend, autoGenerate }: Props) {
+// The email for one founder: First email or Follow-up, the format to write the first email in,
+// the subject and body to edit, and test sends (only ever to the user, never the founder).
+export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, testSend, autoGenerate, registerSave }: Props) {
   const draft = drafts.find((d) => d.kind === kind) ?? null;
   const [subject, setSubject] = useState(draft?.subject ?? "");
   const [body, setBody] = useState(draft?.body ?? "");
@@ -51,6 +55,8 @@ export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, te
   const [problems, setProblems] = useState<string[]>([]);
   const [busy, setBusy] = useState<"save" | "send" | null>(null);
   const [flight, setFlight] = useState(0);
+  const usedFormat = draft && kind === "initial" ? formatOf(draft.body) : null;
+  const [format, setFormat] = useState<EmailFormat>(usedFormat ?? DEFAULT_FORMAT);
   const autoStarted = useRef(false);
 
   // Show the stored draft whenever the kind or the saved draft changes
@@ -61,53 +67,23 @@ export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, te
     setShownKey(draftKey);
     setSubject(draft?.subject ?? "");
     setBody(draft?.body ?? "");
+    if (usedFormat) setFormat(usedFormat);
   }
 
   const dirty = !!draft && (subject !== draft.subject || body !== draft.body);
   const streaming = streamRaw !== null;
 
-  async function generate(target: DraftKind) {
+  async function generate(target: DraftKind, withFormat: EmailFormat = format) {
     if (dirty && !window.confirm("Replace your edits with a new draft?")) return;
     setStreamRaw("");
     setProblems([]);
     try {
-      const response = await fetch("/api/emails/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ founderId: founder.id, kind: target }),
-      });
-      if (!response.ok || !response.body) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.error ?? "Could not write the email.");
-      }
-      // The server streams JSON lines: tokens while the model writes, then the checked draft.
-      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-      let buffer = "";
-      let raw = "";
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += value;
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          const event = JSON.parse(line);
-          if (event.type === "token") {
-            raw += event.text;
-            setStreamRaw(raw);
-          } else if (event.type === "done") {
-            const saved = event.draft as DraftView;
-            setSubject(saved.subject);
-            setBody(saved.body);
-            setProblems(event.problems ?? []);
-            if (saved.model === "template") toast.info("Used the fact-only template", { description: "The model's draft did not pass the fact check." });
-            onChanged();
-          } else if (event.type === "error") {
-            throw new Error(event.error);
-          }
-        }
-      }
+      const { draft: saved, problems: found } = await generateDraft({ founderId: founder.id, kind: target, format: withFormat, onToken: setStreamRaw });
+      setSubject(saved.subject);
+      setBody(saved.body);
+      setProblems(found);
+      if (saved.model === "template") toast.info("Used the fact-only template", { description: "The model's draft did not pass the fact check." });
+      onChanged();
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
@@ -115,7 +91,7 @@ export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, te
     }
   }
 
-  // Open with ?founder=...: write the first email straight away (the streaming moment).
+  // Opened with &write=1: write the first email straight away (the streaming moment).
   useEffect(() => {
     if (autoGenerate && !draft && !autoStarted.current) {
       autoStarted.current = true;
@@ -124,7 +100,7 @@ export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, te
   }, [autoGenerate, draft, kind]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function save(quiet = false): Promise<boolean> {
-    if (!draft) return false;
+    if (!draft) return true;
     if (!dirty) return true;
     setBusy("save");
     try {
@@ -145,6 +121,10 @@ export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, te
       setBusy(null);
     }
   }
+
+  useEffect(() => {
+    registerSave?.(() => save(true));
+  }); // every render, so the page always calls the latest save (with the latest edits)
 
   async function recordTestSend(method: "smtp" | "eml" | "mailto") {
     if (!draft) return;
@@ -191,27 +171,12 @@ export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, te
 
   const shownSubject = streaming ? partialJsonString(streamRaw ?? "", "subject") : subject;
   const shownBody = streaming ? partialJsonString(streamRaw ?? "", "body") : body;
+  const formatChanged = kind === "initial" && !!draft && usedFormat !== format;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-semibold tracking-tight">{founder.name}</h2>
-          <p className="text-sm text-muted-foreground">
-            {founder.role} · {founder.startupName}
-          </p>
-        </div>
-        <div className="flex flex-col items-end gap-1 text-xs text-muted-foreground">
-          <FounderSourceBadge source={founder.source} />
-          <span className="flex items-center gap-1.5">
-            {founder.email.badge === "company" ? "Company inbox" : "Founder email"} (never sent to): {founder.email.address ?? "not found yet"}
-            <EmailBadge badge={founder.email.badge} />
-          </span>
-        </div>
-      </div>
-
+    <div className="space-y-4">
       <div className="flex flex-wrap gap-1 border-b border-border">
-        {DRAFT_KINDS.map((k) => {
+        {SHOWN_DRAFT_KINDS.map((k) => {
           const exists = drafts.some((d) => d.kind === k);
           return (
             <button
@@ -231,93 +196,128 @@ export function DraftEditor({ founder, drafts, kind, onKindChange, onChanged, te
         })}
       </div>
 
+      {kind === "initial" && (
+        <fieldset className="space-y-2">
+          <legend className="mb-2 text-sm font-medium">Which format would you like to send?</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {EMAIL_FORMATS.map((f) => {
+              const info = FORMATS[f];
+              const active = format === f;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setFormat(f)}
+                  disabled={streaming}
+                  aria-pressed={active}
+                  className={cn(
+                    "flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors",
+                    active ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-zinc-400",
+                  )}
+                >
+                  {info.label}
+                  {info.recommended && (
+                    <span className={cn("rounded-full px-1.5 py-px text-[10px] font-medium", active ? "bg-background/20" : "bg-zinc-100 text-muted-foreground")}>
+                      Recommended
+                    </span>
+                  )}
+                  {usedFormat === f && !active && <span className="text-[10px] text-muted-foreground">in use</span>}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {FORMATS[format].when} It ends with: <span className="text-foreground/80 italic">&ldquo;{FORMATS[format].ask}&rdquo;</span>
+          </p>
+        </fieldset>
+      )}
+
       {!draft && !streaming ? (
         <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-border bg-card p-8">
           <p className="text-sm text-muted-foreground">
             {kind === "initial"
-              ? "No email yet. It is written from the facts you share with this founder."
-              : "A shorter, polite follow-up that adds one new detail."}
+              ? `No email yet. It is written from the facts you share with ${founder.name}.`
+              : "A short, polite follow-up for day 3, if there is no reply."}
           </p>
           <Button onClick={() => generate(kind)} disabled={AI_OFF}>
-            <Sparkles /> Write {kind === "initial" ? "email" : DRAFT_KIND_LABELS[kind].split(" (")[0].toLowerCase()}
+            <Sparkles /> Write {kind === "initial" ? "email" : "follow-up"}
           </Button>
           <DemoNote ai />
         </div>
       ) : (
-        <div className="space-y-4 rounded-xl border border-border bg-card p-6">
-          {streaming && (
-            <p className="animate-pulse text-sm text-muted-foreground">Writing from what you have in common...</p>
-          )}
-          <label className="block space-y-1.5">
-            <span className="text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">Subject</span>
-            <Input value={shownSubject} onChange={(e) => setSubject(e.target.value)} readOnly={streaming} className="bg-background" />
-          </label>
-          <label className="block space-y-1.5">
-            <span className="flex justify-between text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
-              Body <span className="tracking-normal normal-case">{words(shownBody)} words</span>
-            </span>
-            <Textarea
-              value={shownBody}
-              onChange={(e) => setBody(e.target.value)}
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <label className="block border-b border-border px-5 py-3">
+            <span className="block text-xs text-muted-foreground">Subject</span>
+            <input
+              value={shownSubject}
+              onChange={(e) => setSubject(e.target.value)}
               readOnly={streaming}
-              rows={13}
-              className="min-h-72 bg-background leading-relaxed"
+              className="w-full bg-transparent text-[15px] font-medium outline-none"
+              aria-label="Subject"
             />
           </label>
-
-          {draft && !streaming && (
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs text-muted-foreground">This email uses:</span>
-                {draft.factsUsed.length === 0 ? (
-                  <span className="text-xs text-muted-foreground">no shared facts (none found for this founder)</span>
-                ) : (
-                  draft.factsUsed.map((f) => <FactChip key={`${f.kind}-${f.label}`} fact={f} />)
-                )}
-              </div>
-              <p className="text-xs text-muted-foreground">
+          {streaming && <p className="animate-pulse px-5 pt-3 text-sm text-muted-foreground">Writing from what you have in common...</p>}
+          <textarea
+            value={shownBody}
+            onChange={(e) => setBody(e.target.value)}
+            readOnly={streaming}
+            rows={16}
+            aria-label="Body"
+            className="block min-h-80 w-full resize-y bg-transparent px-5 py-4 text-[15px] leading-relaxed outline-none"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-5 py-2 text-xs text-muted-foreground">
+            <span>{words(shownBody)} words</span>
+            {draft && !streaming && (
+              <span>
                 {draft.model === "template"
-                  ? `Built from your facts only (template), because ${problems[0] ?? "the model's draft did not pass the fact check"}.`
-                  : `Written by ${draft.model} and checked: every college, company and number is in your CV or the founder's data.`}
-                {draft.status === "test_sent" && " · Test sent."}
-                {draft.status === "edited" && " · Edited by you."}
-              </p>
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
-            <Button variant="outline" onClick={() => generate(kind)} disabled={AI_OFF || streaming || busy !== null}>
-              {streaming ? <Loader2 className="animate-spin" /> : <RefreshCw />} Regenerate
-            </Button>
-            <Button variant="outline" onClick={() => save()} disabled={!dirty || streaming || busy !== null}>
-              {busy === "save" ? <Loader2 className="animate-spin" /> : <Save />} Save
-            </Button>
-            <Button variant="outline" onClick={copy} disabled={streaming || !body}>
-              <Copy /> Copy
-            </Button>
-            <div className="relative ml-auto flex flex-wrap gap-2">
-              <PaperPlaneFly flightKey={flight} />
-              {testSend.smtpConfigured ? (
-                <Button onClick={() => recordTestSend("smtp")} disabled={DEMO_MODE || !draft || streaming || busy !== null}>
-                  {busy === "send" ? <Loader2 className="animate-spin" /> : <Send />} Send test to myself
-                </Button>
-              ) : (
-                <>
-                  <Button variant="outline" onClick={() => recordTestSend("mailto")} disabled={DEMO_MODE || !draft || streaming || busy !== null}>
-                    <ExternalIcon /> Open in mail app
-                  </Button>
-                  <Button onClick={() => recordTestSend("eml")} disabled={DEMO_MODE || !draft || streaming || busy !== null}>
-                    {busy === "send" ? <Loader2 className="animate-spin" /> : <Download />} Download .eml
-                  </Button>
-                </>
-              )}
-            </div>
+                  ? `Fact-only template${problems[0] ? `, because ${problems[0]}` : ""}`
+                  : `Written by ${draft.model}, facts checked`}
+                {draft.status === "test_sent" && " · Test sent"}
+                {draft.status === "edited" && " · Edited by you"}
+              </span>
+            )}
           </div>
-          <p className="text-xs text-muted-foreground">
-            {testSend.smtpConfigured
-              ? `Test sends go only to ${testSend.recipient}, with the subject starting "[TEST → ${founder.name}]".`
-              : "SMTP is not set up (SMTP_* and TEST_RECIPIENT in .env), so the test is a .eml file or your own mail app. Never the founder."}
-          </p>
+        </div>
+      )}
+
+      {draft && !streaming && draft.factsUsed.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs text-muted-foreground">Uses:</span>
+          {draft.factsUsed.map((f) => (
+            <FactChip key={`${f.kind}-${f.label}`} fact={f} />
+          ))}
+        </div>
+      )}
+
+      {(draft || streaming) && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant={formatChanged ? "default" : "outline"} onClick={() => generate(kind)} disabled={AI_OFF || streaming || busy !== null}>
+            {streaming ? <Loader2 className="animate-spin" /> : <RefreshCw />}
+            {formatChanged ? `Rewrite as ${FORMATS[format].label}` : "Regenerate"}
+          </Button>
+          <Button variant="outline" onClick={() => save()} disabled={!dirty || streaming || busy !== null}>
+            {busy === "save" ? <Loader2 className="animate-spin" /> : dirty ? <Save /> : <Check />} {dirty ? "Save" : "Saved"}
+          </Button>
+          <Button variant="outline" onClick={copy} disabled={streaming || !body}>
+            <Copy /> Copy
+          </Button>
+          <div className="relative ml-auto flex flex-wrap gap-2">
+            <PaperPlaneFly flightKey={flight} />
+            {testSend.smtpConfigured ? (
+              <Button variant="outline" onClick={() => recordTestSend("smtp")} disabled={DEMO_MODE || !draft || streaming || busy !== null}>
+                {busy === "send" ? <Loader2 className="animate-spin" /> : <Send />} Send test to myself
+              </Button>
+            ) : (
+              <>
+                <Button variant="outline" onClick={() => recordTestSend("mailto")} disabled={DEMO_MODE || !draft || streaming || busy !== null}>
+                  <ExternalIcon /> Open in mail app
+                </Button>
+                <Button variant="outline" onClick={() => recordTestSend("eml")} disabled={DEMO_MODE || !draft || streaming || busy !== null}>
+                  {busy === "send" ? <Loader2 className="animate-spin" /> : <Download />} Download .eml
+                </Button>
+              </>
+            )}
+          </div>
         </div>
       )}
     </div>
